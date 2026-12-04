@@ -1,6 +1,11 @@
 /**
  * Physics core: pure functions only (no DOM, no WebGL).
  * Conventions: signature (−,+,+,+), G = c = 1, lengths in units of r0.
- * Filled in during M1.
  */
-export {};
+export * from './families';
+export * from './validity';
+export * from './stressEnergy';
+export * from './geometry';
+export * from './geodesics';
+export * from './traveler';
+export * from './units';

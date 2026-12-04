@@ -27,6 +27,11 @@ Hard rules (details in the brief):
 - `src/physics/` pure physics (no DOM/WebGL), `src/workers/` Web Workers, `src/render/` WebGL/Three.js and shaders, `src/ui/` sections and state, `src/content/sv.ts` all Swedish text, `src/config.ts` (`REPORT_URL`, theme tokens), `tests/` Vitest.
 - `src/render/placeholderSky.ts` is a decorative M0 placeholder, not physics; replace it with the ray-traced hero in M4.
 
+**Physics core (M1)**
+- Import from `src/physics` (index re-exports everything). Build a wormhole with `makeWormhole(params)`, check it with `checkWormhole`, then `buildGeometryTable(w, lMax, n, report.embeddingLimitR)` for everything parametrized by l.
+- Throat integrals use r = r0 + u² (`Wormhole.q`); geodesics carry signed u as well as l. Tidal functions return per unit length; use `bodyTidalToSI` for the acceleration across the body.
+- Swedish number formatting: `src/ui/format.ts`.
+
 **Deploy**
 - `.github/workflows/deploy.yml`: on every PR it runs lint, tests and build; on push to `main` it also deploys `dist/` to GitHub Pages (repo Settings → Pages → Source: GitHub Actions).
 - Vite `base` is `/maskhal_presentation/` (the repository name). Live URL: https://aikollegan-ops.github.io/maskhal_presentation/
