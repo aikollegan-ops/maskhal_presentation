@@ -1,0 +1,43 @@
+@docs/PROJECT_BRIEF.md
+
+# Project memory
+
+Read in this order at the start of every session:
+1. `docs/PROJECT_BRIEF.md` (imported above): the full specification. Source of truth.
+2. `docs/PROGRESS.md`: what has been done and what milestone is next.
+3. `docs/gymnasiearbete.md`: Edvin's school project, conventions and Swedish terminology (read when writing site text).
+
+Hard rules (details in the brief):
+- Work milestone by milestone. Stop after each one and wait for Edvin to write "fortsätt".
+- Physics conventions: signature (−,+,+,+), G = c = 1 internally, lengths in units of r0. Never change them.
+- No invented numbers, quotes or comparisons. No approximate physics.
+- Site text in Swedish, code and comments in English.
+- Edvin is on the Pro plan: use the physics-reviewer subagent only at the end of M1, M4 and M6; no other subagents without asking.
+
+<!-- Claude Code: add your own project notes (commands, structure, decisions) BELOW this line. Do not edit or remove anything above it. -->
+
+## Project notes (added in M0)
+
+**Commands** (Node ≥ 20.19, tested with Node 22)
+- `npm install` once, then `npm run dev` (dev server at http://localhost:5173/maskhal_presentation/)
+- `npm test` (Vitest, `tests/**/*.test.ts`), `npm run lint` (ESLint, typescript-eslint strict), `npm run typecheck`
+- `npm run build` (type check + Vite build to `dist/`), `npm run preview` to serve the build
+
+**Structure**
+- `src/physics/` pure physics (no DOM/WebGL), `src/workers/` Web Workers, `src/render/` WebGL/Three.js and shaders, `src/ui/` sections and state, `src/content/sv.ts` all Swedish text, `src/config.ts` (`REPORT_URL`, theme tokens), `tests/` Vitest.
+- `src/render/placeholderSky.ts` is a decorative M0 placeholder, not physics; replace it with the ray-traced hero in M4.
+
+**Deploy**
+- `.github/workflows/deploy.yml`: on every PR it runs lint, tests and build; on push to `main` it also deploys `dist/` to GitHub Pages (repo Settings → Pages → Source: GitHub Actions).
+- Vite `base` is `/maskhal_presentation/` (the repository name). Live URL: https://aikollegan-ops.github.io/maskhal_presentation/
+
+**Workflow in this project**
+- Work happens on a branch and lands on `main` through a pull request that Edvin approves after each milestone.
+
+**Design** (chosen by Edvin: "Ljusringen")
+- Display font Cormorant Garamond (italic), text font Manrope, accent `#e3c48f` (champagne), background `#07080b`. Dark theme only.
+- Approved extra runtime dependencies: GSAP (ScrollTrigger) and Lenis, for scroll animation. Install them when first needed. Ask Edvin before adding any other.
+
+**Sources and copyright**
+- Never commit the Morris & Thorne PDF or any other copyrighted source (the repo is public). `docs/*.pdf` is in `.gitignore`. Keep `docs/morris-thorne-1988.pdf` only in the local working copy so the physics reviewer can read it. In the Claude project, copies are in the project files under `kallor/`.
+- `docs/lobo-2016.pdf` (Lobo 2016, arXiv:1604.02082) is optional background only; Morris & Thorne and the brief are the authority.
