@@ -46,6 +46,9 @@ describe('validity checks', () => {
     const t = buildGeometryTable(w, 200, 4097, embeddingLimitRadius(params.shape));
     expect(Number.isFinite(t.lEmbedLimit)).toBe(true);
     expect(Number.isFinite(zAtL(t, 0.5 * t.lEmbedLimit))).toBe(true);
+    // Right up to the limit (inside the table segment that straddles it).
+    expect(Number.isFinite(zAtL(t, 0.9999 * t.lEmbedLimit))).toBe(true);
+    expect(Number.isFinite(zAtL(t, -0.9999 * t.lEmbedLimit))).toBe(true);
     expect(Number.isNaN(zAtL(t, 1.01 * t.lEmbedLimit))).toBe(true);
   });
 });

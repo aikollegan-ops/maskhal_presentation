@@ -119,8 +119,14 @@ function segmentIndex(arr: Float64Array, x: number): number {
   return Math.min(lo, arr.length - 2);
 }
 
+function assertInRange(map: RadialMap, au: number): void {
+  const uLast = at(map.u, map.u.length - 1);
+  if (au > uLast) throw new RangeError(`u = ${au} exceeds table range ${uLast}`);
+}
+
 /** l at |u| (≥ 0), exact by integrating from the nearest lower node. */
 function lOfAbsU(map: RadialMap, au: number): number {
+  assertInRange(map, au);
   const i = segmentIndex(map.u, au);
   const ui = at(map.u, i);
   return at(map.l, i) + (au > ui ? gaussLegendre8((x) => dldu(map.wormhole, x), ui, au) : 0);
@@ -140,6 +146,7 @@ export function lOfR(map: RadialMap, r: number): number {
 export function zOfR(map: RadialMap, r: number): number {
   const au = Math.sqrt(Math.max(0, r - R0));
   if (au > map.uEmbedLimit) return NaN;
+  assertInRange(map, au);
   const i = segmentIndex(map.u, au);
   const ui = at(map.u, i);
   return at(map.z, i) + (au > ui ? gaussLegendre8((x) => dzdu(map.wormhole, x), ui, au) : 0);
@@ -261,5 +268,9 @@ export function drdlAtL(t: GeometryTable, l: number): number {
 
 /** Embedding height z(l) by cubic Hermite interpolation (NaN beyond the embedding limit). */
 export function zAtL(t: GeometryTable, l: number): number {
-  return Math.abs(l) > t.lEmbedLimit ? NaN : hermiteAtL(t, t.z, t.dzdl, l);
+  if (Math.abs(l) > t.lEmbedLimit) return NaN;
+  const z = hermiteAtL(t, t.z, t.dzdl, l);
+  // In the segment that straddles the embedding limit the outer node is NaN:
+  // evaluate the exact integral there instead.
+  return Number.isNaN(z) ? Math.sign(l) * zOfR(t.map, rAtL(t, l)) : z;
 }

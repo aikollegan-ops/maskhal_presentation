@@ -4,7 +4,7 @@
  * The traveler moves radially at constant speed v (fraction of c) as measured by
  * static observers, γ = 1/√(1 − v²). G = c = 1, lengths in units of r0, so
  * accelerations have unit 1/r0 and tidal accelerations per unit body length 1/r0².
- * Multiply tidal values by the body length ξ (and convert units) in units.ts.
+ * Convert tidal values to an acceleration across the body (× ξ) with bodyTidalToSI in units.ts.
  */
 import { R0, type Wormhole } from './families';
 import { dldu, uOfL, type RadialMap } from './geometry';

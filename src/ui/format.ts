@@ -26,9 +26,9 @@ export function formatNumber(x: number, digits = 2): string {
   if (x === 0) return '0';
   const sign = x < 0 ? MINUS : '';
   const ax = Math.abs(x);
-  if (ax >= 1e-3 && ax < 1e4) {
-    const s = Number(ax.toPrecision(digits)).toString();
-    return sign + s.replace('.', ',');
+  const rounded = Number(ax.toPrecision(digits));
+  if (rounded >= 1e-3 && rounded < 1e4) {
+    return sign + rounded.toString().replace('.', ',');
   }
   const [mant = '', exp = '0'] = ax.toExponential(digits - 1).split('e');
   return `${sign}${mant.replace('.', ',')} · 10${superscript(Number(exp))}`;

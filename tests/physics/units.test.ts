@@ -1,6 +1,6 @@
 // Brief §5.1 test 8, plus Swedish number formatting.
 import { describe, expect, it } from 'vitest';
-import { C, G, PRESETS, R0, makeWormhole, pressureToSI, tension } from '../../src/physics';
+import { BODY_LENGTH, C, G, PRESETS, R0, bodyTidalToSI, makeWormhole, pressureToSI, tension } from '../../src/physics';
 import { formatNumber, formatWithUnit } from '../../src/ui/format';
 
 describe('SI units', () => {
@@ -11,6 +11,12 @@ describe('SI units', () => {
   it('Ellis throat tension in SI for r0 = 1 km matches within 1 %', () => {
     const tau = pressureToSI(tension(makeWormhole(PRESETS.ellis), R0), 1000);
     expect(Math.abs(tau - ref) / ref).toBeLessThan(0.01);
+  });
+});
+
+describe('tidal acceleration across the body', () => {
+  it('is tidal per length × c² / r0² × ξ', () => {
+    expect(bodyTidalToSI(0.01, 1000)).toBeCloseTo((0.01 / 1e6) * C * C * BODY_LENGTH, 0);
   });
 });
 
@@ -25,6 +31,7 @@ describe('Swedish number formatting', () => {
     expect(formatNumber(0.0126)).toBe('0,013');
     expect(formatNumber(-120)).toBe('−120');
     expect(formatNumber(0)).toBe('0');
+    expect(formatNumber(9999.7)).toBe('1,0 · 10⁴');
   });
   it('unit with non-breaking space', () => {
     expect(formatWithUnit(4.815e36, 'Pa')).toBe('4,8 · 10³⁶ Pa');

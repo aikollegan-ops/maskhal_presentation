@@ -32,6 +32,11 @@ export function tidalToSI(tidalGeo: number, r0Meters: number): number {
   return (tidalGeo / (r0Meters * r0Meters)) * C * C;
 }
 
+/** Tidal acceleration across the traveler's body: tidal per length × ξ (brief §1.9) → m/s². */
+export function bodyTidalToSI(tidalGeo: number, r0Meters: number, bodyLength = BODY_LENGTH): number {
+  return tidalToSI(tidalGeo, r0Meters) * bodyLength;
+}
+
 /** Acceleration: [1/r0] → [1/m] → × c² → m/s². */
 export function accelerationToSI(aGeo: number, r0Meters: number): number {
   return (aGeo / r0Meters) * C * C;
