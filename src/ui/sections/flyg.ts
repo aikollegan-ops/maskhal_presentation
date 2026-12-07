@@ -10,7 +10,7 @@ import { formatDuration, formatFixed, formatLengthMeters, formatNumber, formatWi
 import { mathText, tex } from '../math';
 import type { Store } from '../state';
 import { makeButton, makeSeg } from '../widgets';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const FOV = (75 * Math.PI) / 180;
 const KEY_STEP = (3 * Math.PI) / 180;
@@ -64,7 +64,6 @@ export function createFlightSection(store: Store): HTMLElement {
         ${EQS.map((e, i) => `<p class="eqstep">${mathText(t.eqSteps[i] ?? '')}</p><div class="eq">${tex(e, true)}</div>`).join('')}
         <p class="note">${mathText(t.eqNote)}</p>
         <p class="note">${mathText(t.colourNote)}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {

@@ -48,3 +48,10 @@ describe('formatDuration', () => {
     expect(formatDuration(2 * 365.25 * 86_400)).toBe('2 år');
   });
 });
+
+describe('Einstein constant shown in the introduction', () => {
+  it('8πG/c⁴ ≈ 2,1 · 10⁻⁴³ N⁻¹ from CODATA G and c', async () => {
+    const { EINSTEIN_K_TEX } = await import('../../src/content/sv');
+    expect(EINSTEIN_K_TEX).toBe('2{,}1 \\cdot 10^{-43}\\,\\mathrm{N^{-1}}');
+  });
+});

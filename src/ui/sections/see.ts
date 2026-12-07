@@ -10,7 +10,7 @@ import { mathText, tex } from '../math';
 import type { Store } from '../state';
 import { makeButton } from '../widgets';
 import { fallbackImage } from './rayShared';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const FOV = (70 * Math.PI) / 180;
 const KEY_STEP = (3 * Math.PI) / 180;
@@ -126,7 +126,6 @@ export function createSeeSection(store: Store): HTMLElement {
         <h3 class="card__title">${t.equationsTitle}</h3>
         <div class="eqs" data-role="eqs"></div>
         <p class="note">${mathText(t.eqNote)}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {

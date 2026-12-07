@@ -10,7 +10,7 @@ import { tex } from '../math';
 import { makeSlider } from '../controls';
 import type { Store } from '../state';
 import { makeButton, makeSeg } from '../widgets';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const EXTENT_MIN = 2;
 const EXTENT_MAX = 20;
@@ -56,7 +56,6 @@ export function createFormSection(store: Store): HTMLElement {
         <h3 class="card__title">${sv.form.equationsTitle}</h3>
         <div class="eqs" data-role="eqs"></div>
         <p class="note">${sv.form.eqNote}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {

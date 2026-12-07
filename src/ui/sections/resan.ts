@@ -10,7 +10,7 @@ import { tex } from '../math';
 import { Plot } from '../plot';
 import type { Store } from '../state';
 import { makeButton } from '../widgets';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const EQ_GEO = [
   String.raw`a=\gamma\left|\sqrt{1-\tfrac{b}{r}}\;\Phi'\right|`,
@@ -218,7 +218,6 @@ export function createTripSection(store: Store): HTMLElement {
         <h3 class="card__title">${t.eqTitle}</h3>
         <div class="eqs" data-role="eqs"></div>
         <p class="note" data-role="eqnote"></p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {

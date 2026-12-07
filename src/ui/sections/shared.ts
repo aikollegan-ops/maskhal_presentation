@@ -1,5 +1,4 @@
 import { sv } from '../../content/sv';
-import { REPORT_READY, REPORT_URL } from '../../config';
 
 export type SectionId = keyof typeof sv.chapters;
 
@@ -27,9 +26,4 @@ export function createBand(id: SectionId): { section: HTMLElement; body: HTMLEle
   const body = section.querySelector<HTMLElement>('.band__body');
   if (!body) throw new Error('band body missing');
   return { section, body };
-}
-
-export function readMoreLink(): string {
-  if (!REPORT_READY) return '';
-  return `<a class="readmore" href="${REPORT_URL}" target="_blank" rel="noopener">${sv.readMore} →</a>`;
 }

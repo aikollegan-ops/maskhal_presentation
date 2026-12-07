@@ -7,7 +7,7 @@ import { formatFixed, formatNumber, formatLengthMeters, formatWithUnit } from '.
 import { tex } from '../math';
 import { Plot, type PlotShade } from '../plot';
 import type { ExoticAxis, Store, UnitMode } from '../state';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const PLOT_EXTENT = 6;
 const POINTS = 361;
@@ -76,7 +76,6 @@ export function createExoticSection(store: Store): HTMLElement {
         <p class="note" data-role="eqnote"></p>
         <p class="note">${sv.exotic.explain}</p>
         <p class="note note--accent" data-role="b3" hidden><strong>${sv.exotic.b3NoteTitle}.</strong> ${sv.checks.b3Positive}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {

@@ -1,4 +1,11 @@
 /** All visible Swedish text lives here. Code and comments stay in English. */
+import { C, G } from '../physics/units';
+
+/** 8πG/c⁴ in SI units (N⁻¹), as KaTeX with a decimal comma, e.g. "2{,}1 \\cdot 10^{-43}". */
+const K = (8 * Math.PI * G) / C ** 4;
+const K_EXP = Math.floor(Math.log10(K));
+export const EINSTEIN_K_TEX = `${(K / 10 ** K_EXP).toFixed(1).replace('.', '{,}')} \\cdot 10^{${K_EXP}}\\,\\mathrm{N^{-1}}`;
+
 export const sv = {
   site: {
     title: 'Maskhål',
@@ -41,14 +48,14 @@ export const sv = {
         scene: 'none', year: '', kicker: 'Om mig', title: 'Varför maskhål?', image: 'sky',
         text: [
           'Jag heter Edvin Alenljung och går Teknikvetenskap på Sundsta-Älvkullegymnasiet. Allmän relativitetsteori har intresserat mig sedan jag var liten, och jag drömmer om att få utforska universum.',
-          'Maskhål är något som många har hört talas om, men få förstår vad det faktiskt är och hur det skulle fungera. Det gällde mig också när jag började. Den här sidan är en del av mitt gymnasiearbete, och den följer samma väg som rapporten.',
+          'Maskhål är något som många har hört talas om, men få förstår vad det faktiskt är och hur det skulle fungera. Det gällde mig också när jag började. Den här sidan hör till mitt gymnasiearbete. Här förklarar jag steg för steg, från grunden, vad som krävs för att man ska kunna resa genom ett maskhål. Du behöver inte kunna mer fysik än den man läser på gymnasiet.',
         ],
       },
       {
         scene: 'none', year: '2014', kicker: 'Maskhål på film', title: 'Interstellar', image: 'portal',
         text: [
           'Maskhål dyker ofta upp i böcker och filmer som en portal mellan stjärnsystem. I filmen Interstellar färdas huvudpersonen genom ett maskhål till en annan del av universum för att rädda mänskligheten.',
-          'Bilderna av filmens maskhål togs fram av effektföretaget Double Negative tillsammans med fysikern Kip Thorne, samma Thorne som 1988 skrev artikeln som mitt arbete bygger på (James m.fl., 2015). Bakom filmerna finns alltså en riktig teori: den allmänna relativitetsteorin.',
+          'Bilderna av filmens maskhål togs fram av effektföretaget Double Negative tillsammans med fysikern Kip Thorne, samma Thorne som 1988 skrev artikeln som mitt arbete bygger på (James m.fl., 2015). Bakom filmerna finns alltså en riktig teori: den allmänna relativitetsteorin. För att förstå den börjar vi från början.',
         ],
         note: 'Bilden är en AI-genererad illustration, inte en beräkning och inte en bild ur filmen. Längre ned på sidan är varje bild av maskhålet en exakt beräkning.',
       },
@@ -57,6 +64,7 @@ export const sv = {
         text: [
           'År 1905 publicerade Albert Einstein den speciella relativitetsteorin. Den bygger på två postulat: fysikens lagar är desamma för alla som inte accelererar, och ljuset i vakuum har samma fart för alla sådana observatörer.',
           'Tänk dig en ljusklocka: ljus som studsar mellan två speglar, ett tick per studs. Om en likadan klocka susar förbi dig måste ljuset i den gå en längre, sned väg. Ljusets fart är ändå densamma, så den klockan tickar långsammare sett från dig. Det kallas tidsdilatation (Pössel, 2021).',
+          'Hur fort tiden går beror alltså på hur man rör sig. Tid och rum hänger ihop, och därför beskriver man dem tillsammans, som en helhet med fyra dimensioner: tre riktningar i rummet och en i tiden. Den helheten kallas rumtid.',
         ],
         adv: 'Faktorn är $\\gamma = 1/\\sqrt{1 - v^2/c^2}$. Klockan i figuren har farten $v$, och siffran ovanför är $\\gamma$ för just den farten.',
       },
@@ -71,32 +79,67 @@ export const sv = {
         scene: 'geodet', year: '1915', kicker: 'Krökt rumtid', title: 'Den rakaste vägen',
         text: [
           'Enligt allmän relativitetsteori färdas allt som faller fritt, alltså allt som bara påverkas av gravitationen, längs de rakaste möjliga linjerna i rumtiden. Det gäller också ljus. Linjerna kallas geodeter. I platt rumtid är de vanliga raka linjer. När rumtiden är krökt kan två geodeter som börjar parallellt närma sig varandra, utan att någon kraft verkar. Det är det vi upplever som gravitation (Einstein Online, u.å.-a).',
-          'Två personer som går rakt norrut från ekvatorn möts till slut vid nordpolen, fast ingen av dem har svängt. Massa och energi kröker rumtiden, och krökningen bestämmer i sin tur hur massa och energi rör sig, en ”kosmisk dans” (Einstein Online, u.å.-b). Sambandet beskrivs av Einsteins fältekvationer.',
+          'Två personer som går rakt norrut från ekvatorn möts till slut vid nordpolen, fast ingen av dem har svängt. Det är jordytans krökning som för ihop dem.',
+          'För att kunna räkna på en krökt rumtid behövs två verktyg: en metrik, som säger hur man mäter avstånd och tid, och tensorer. Dem tar vi en i taget.',
         ],
-        mathTex: ['G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}'],
-        math: 'Vänsterledet beskriver rumtidens krökning och högerledet dess innehåll av massa och energi, energi-rörelsemängdstensorn $T_{\\mu\\nu}$. Ekvationen ryms på en rad men är egentligen 16 ekvationer. Eftersom båda tensorerna är symmetriska är bara 10 av dem oberoende.',
       },
       {
-        scene: 'metrik', year: '1915', kicker: 'Metriken', title: 'Pythagoras sats i ett krökt rum',
+        scene: 'metrik', year: '', kicker: 'Metriken', title: 'Hur mäter man i ett krökt rum?',
         text: [
-          'Allmän relativitetsteori bygger på geometri. Zoomar man in tillräckligt nära en punkt på en krökt yta ser den platt ut, precis som jorden verkar platt för oss. Där gäller Pythagoras sats för oändligt korta sträckor (Pinochet, 2026).',
-          'Den metriska tensorn bygger ut Pythagoras sats till krökta rum, fler dimensioner och tid. En sådan regel kallas en metrik. Den berättar hur tid och avstånd mäts på varje plats, och ur den kan man räkna ut rumtidens krökning.',
+          'Allmän relativitetsteori bygger på geometri. På en krökt yta, som jordens, gäller inte de vanliga reglerna för trianglar i stor skala. Men zoomar man in tillräckligt nära en punkt ser ytan platt ut, precis som jorden verkar platt för oss. Där gäller Pythagoras sats för oändligt korta sträckor dx och dy (Pinochet, 2026).',
+          'En regel som säger hur långt det är, dl, mellan två punkter som ligger oändligt nära varandra kallas en metrik. Pythagoras sats är den enklaste metriken: den gäller på ett platt plan med vanliga rätvinkliga koordinater.',
         ],
-        mathTex: ['dl^2 = dx^2 + dy^2', 'ds^2 = -c^2\\,dt^2 + dx^2 + dy^2 + dz^2'],
-        math: 'Överst Pythagoras sats för oändligt korta sträckor. Under den Minkowskimetriken, som beskriver platt rumtid. Tiden har motsatt tecken mot rummet, eftersom tid och rum är fundamentalt olika. Här skrivs c ut, som i rapporten.',
+        mathTex: ['dl^2 = dx^2 + dy^2', 'dl^2 = 1\\,dx\\,dx + 1\\,dy\\,dy + 0\\,dx\\,dy + 0\\,dy\\,dx'],
+        math: 'Överst Pythagoras sats för oändligt korta sträckor. Under den samma sats, skriven med alla fyra möjliga termer. Talen framför termerna, här 1, 1, 0 och 0, är det som skiljer olika metriker åt. I andra koordinater eller på en krökt yta blir de andra tal, och då kan de dessutom bero på var man är.',
+      },
+      {
+        scene: 'tensor', year: '', kicker: 'Tensorer', title: 'Tal som hör ihop',
+        text: [
+          'En skalär är ett enda tal, till exempel temperaturen på ett ställe. En vektor är en pil, och den beskrivs med ett tal för varje riktning: två tal i ett plan, fyra i rumtiden. En tensor av andra graden är nästa steg: en tabell, en matris, med ett tal för varje par av riktningar. I ett plan blir det 2 · 2 = 4 tal, i rumtiden 4 · 4 = 16 (Pinochet, 2026).',
+          'Talen beror på hur man har lagt sina koordinataxlar, men det de beskriver gör det inte. I figuren vrids axlarna: pilens två tal ändras hela tiden, men pilens längd är densamma. Tensorer fungerar likadant, och därför kan fysikens lagar skrivas med tensorer utan att man behöver välja koordinatsystem.',
+        ],
+        mathTex: [
+          'g_{ij} = \\begin{pmatrix} g_{11} & g_{12} \\\\ g_{21} & g_{22} \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}',
+          'dl^2 = \\sum_{i=1}^{2}\\sum_{j=1}^{2} g_{ij}\\,dx^i dx^j = g_{ij}\\,dx^i dx^j',
+        ],
+        math: 'Talen framför termerna i Pythagoras sats bildar en tensor av andra graden: den metriska tensorn $g_{ij}$. Här är $x^1 = x$ och $x^2 = y$; de små siffrorna är nummer, inte exponenter. Summatecknen brukar man stryka, och då är det underförstått att man summerar över alla dimensioner (Einsteins summakonvention).',
+      },
+      {
+        scene: 'globe', year: '', kicker: 'Den metriska tensorn', title: 'Från jordglob till rumtid',
+        text: [
+          'Den metriska tensorn bygger ut Pythagoras sats till krökta ytor, andra koordinater och fler dimensioner. Ta en jordglob med radien r, där läget anges med två vinklar: θ räknat från nordpolen och φ runt jordaxeln. Samma vinkelsteg dφ ger en lång sträcka vid ekvatorn men en kort nära polen. Därför står det r² sin²θ framför dφ² i metriken: talen i den metriska tensorn beror på var man är.',
+          'I rumtiden har den metriska tensorn fyra rader och fyra kolumner, en för tiden och tre för rummet. För helt platt rumtid, utan gravitation, kallas metriken Minkowskimetriken. Tiden har motsatt tecken mot rummet, eftersom tid och rum är fundamentalt olika. Den metriska tensorn berättar hur tid och avstånd mäts på varje plats, och ur den kan man räkna ut hur rumtiden är krökt (Pinochet, 2026).',
+        ],
+        mathTex: [
+          'dl^2 = dr^2 + r^2\\,d\\theta^2 + r^2\\sin^2\\theta\\,d\\varphi^2',
+          'g_{\\mu\\nu} = \\begin{pmatrix} -1 & 0 & 0 & 0 \\\\ 0 & 1 & 0 & 0 \\\\ 0 & 0 & 1 & 0 \\\\ 0 & 0 & 0 & 1 \\end{pmatrix}',
+          'ds^2 = -c^2\\,dt^2 + dx^2 + dy^2 + dz^2',
+        ],
+        math: 'Överst metriken i sfäriska koordinater: avståndet $r$ från en mittpunkt och två vinklar. På själva globen är $r$ konstant, så där är $dr = 0$. Under den Minkowskimetrikens tensor och metrik. Tidskoordinaten är $x^0 = ct$ och rumskoordinaterna $x^1, x^2, x^3$ är $x, y, z$. Tiden multipliceras med ljusets fart $c$ så att alla termer får samma enhet. Avståndet $ds$ i rumtiden kallas rumtidsintervallet.',
+      },
+      {
+        scene: 'falt', year: '1915', kicker: 'Einsteins fältekvationer', title: 'Materien bestämmer krökningen',
+        text: [
+          'Nu kan sambandet mellan gravitation och geometri skrivas ner. Massa och energi kröker rumtiden, och krökningen bestämmer i sin tur hur massa och energi rör sig, en ”kosmisk dans” (Einstein Online, u.å.-b). Sambandet kallas Einsteins fältekvationer.',
+          'Vänsterledet <i>G</i><sub>μν</sub> är en tensor som beskriver rumtidens krökning, och den räknas fram ur den metriska tensorn. Högerledet innehåller energi-rörelsemängdstensorn <i>T</i><sub>μν</sub>, som beskriver hur mycket massa och energi som finns på varje plats, och hur den trycker och strömmar. Båda tensorerna har 16 tal, så ekvationen är egentligen 16 ekvationer. Båda är dessutom symmetriska, som i figuren, så bara 10 av dem är oberoende.',
+          'Vanligtvis löser man ekvationerna från höger till vänster: man börjar med en fördelning av massa, till exempel en stjärna, och räknar ut den metriska tensorn. Morris och Thorne gjorde tvärtom, som vi snart ska se (Lobo, 2016).',
+        ],
+        mathTex: ['G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}'],
+        math: `Indexen $\\mu$ och $\\nu$ går från 0 till 3: tiden och de tre riktningarna i rummet. I bråket är $G$ gravitationskonstanten och $c$ ljusets fart. Med deras värden är $8\\pi G/c^4 \\approx ${EINSTEIN_K_TEX}$, ett mycket litet tal: det krävs enorma mängder energi för att kröka rumtiden märkbart.`,
       },
       {
         scene: 'schwarzschild', year: '1916', kicker: 'Svarta hål', title: 'Schwarzschilds lösning',
         text: [
           'Den första exakta icke-triviala lösningen av fältekvationerna publicerade Karl Schwarzschild 1916; den triviala lösningen är tom, platt rumtid utan någon krökning alls. Schwarzschilds lösning beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
           'Om hela massan ryms innanför Schwarzschildradien blir den ett svart hål. Vid den radien finns en horisont: en gräns som man kan passera åt ena hållet men aldrig åt det andra (Pinochet, 2026).',
+          'Figuren är ett inbäddningsdiagram. Man tar ett tvärsnitt genom rummet vid ett enda ögonblick och ritar det som en yta, så att avstånden längs ytan blir desamma som metriken ger. Platt rum blir ett platt plan, och ju brantare ytan är, desto mer krökt är rummet. Varje ring på ytan har omkretsen 2πr.',
         ],
         mathTex: [
           '\\begin{aligned} ds^2 = {}& -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
           'R_S = \\frac{2GM}{c^2}',
         ],
-        math: 'Långt bort blir faktorerna 1 och metriken blir Minkowskimetriken igen. Vid $r = R_S$ går en term mot oändligheten, och där ligger horisonten.',
-        adv: 'Figuren är ett inbäddningsdiagram av rummet i Schwarzschilds lösning, ritat exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
+        math: 'De två sista termerna är desamma som i sfäriska koordinater. Långt bort blir faktorerna 1 och metriken blir Minkowskimetriken igen. Vid $r = R_S$ går en term mot oändligheten, och där ligger horisonten.',
+        adv: 'Figuren är ritad exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
       },
       {
         scene: 'bro', year: '1935', kicker: 'Det första maskhålet', title: 'Einstein–Rosen-bron',
@@ -117,21 +160,29 @@ export const sv = {
           'Bland deras krav fanns: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som är fysikaliskt rimlig (Morris & Thorne, 1988).',
         ],
         showTex: '\\begin{aligned} ds^2 = {}& -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
-        after: 'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen ligger där b(r) = r, och för att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen. Det kallas flare-out. Här skrivs c ut, som i rapporten.',
+        after: [
+          'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen är maskhålets smalaste del, där b(r) = r, och dess radie kallas r₀. För att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen, alltså b′(r₀) < 1. Det kallas flare-out-villkoret.',
+          'De två sidorna av halsen kallar jag Sida A och Sida B. Var man befinner sig anges med egenavståndet l: hur långt det är till halsen, mätt längs rummet. På Sida A är l positivt, på Sida B negativt och i halsen är l = 0. Avstånden mäts i halsradier r₀.',
+        ],
       },
       {
         scene: 'exotisk', year: '1988', kicker: 'Priset', title: 'Exotisk materia',
         text: [
-          'Med metriken kan man räkna ut vilken energi-rörelsemängdstensor som krävs. Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen, och eftersom flare-out kräver b′(r₀) < 1 är spänningen större än energitätheten.',
-          'För all materia vi känner till är det tvärtom. Även det starkaste stålet har en energitäthet ρc² ≈ 7 · 10²⁰ Pa, som är mer än 10¹¹ gånger större än den största spänning det tål innan det går sönder, högst omkring 2,7 · 10⁹ Pa (Ultimate tensile strength, u.å.). Inget känt material har större spänning än energitäthet (Morris & Thorne, 1988). Sådan materia kallas exotisk materia.',
+          'Med metriken kan man räkna ut vänsterledet i fältekvationerna, och då visar högerledet vilken energi-rörelsemängdstensor som krävs. Den innehåller energitätheten ρc², alltså hur mycket energi som finns per kubikmeter (massa räknas med via E = mc²), och spänningen τ. Spänning är ett dragande tryck, som i ett utsträckt gummiband.',
+          'Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen. Eftersom flare-out kräver b′(r₀) < 1 måste spänningen vara större än energitätheten.',
+          'För all materia vi känner till är det tvärtom. Även det starkaste stålet har en energitäthet ρc² ≈ 7 · 10²⁰ Pa, som är mer än 10¹¹ gånger större än den största spänning det tål innan det går sönder, högst omkring 2,7 · 10⁹ Pa (Ultimate tensile strength, u.å.). Inget känt material har större spänning än energitäthet (Morris & Thorne, 1988). Materia som har det bryter mot nollenergivillkoret (NEC) och kallas exotisk materia.',
         ],
-        mathTex: ['\\rho c^2 = \\frac{c^4}{8\\pi G}\\cdot\\frac{b\'}{r^2}', '\\tau = \\frac{c^4}{8\\pi G}\\cdot\\frac{b/r - 2(r-b)\\Phi\'}{r^2}'],
-        math: 'Energitätheten $\\rho c^2$ och spänningen $\\tau$ (Morris & Thorne, 1988). Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$.'
+        mathTex: [
+          'T_{\\mu\\nu} = \\begin{pmatrix} \\rho c^2 & 0 & 0 & 0 \\\\ 0 & -\\tau & 0 & 0 \\\\ 0 & 0 & p & 0 \\\\ 0 & 0 & 0 & p \\end{pmatrix}',
+          '\\rho c^2 = \\frac{c^4}{8\\pi G}\\cdot\\frac{b\'}{r^2}',
+          '\\tau = \\frac{c^4}{8\\pi G}\\cdot\\frac{b/r - 2(r-b)\\Phi\'}{r^2}',
+        ],
+        math: 'Energi-rörelsemängdstensorn som Morris och Thornes metrik kräver, mätt av en observatör som står stilla: energitätheten $\\rho c^2$, spänningen $\\tau$ i riktning mot halsen och trycket $p$ i sidled (Morris & Thorne, 1988). Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$.',
       },
       {
         scene: 'fraga', year: '', kicker: 'Frågeställning', title: 'Vilka fysikaliska förutsättningar krävs enligt den allmänna relativitetsteorin för att ett maskhål ska kunna vara genomkorsbart?',
         text: [
-          'Resten av sidan undersöker den frågan. Först följer vi med genom ett maskhål, sedan får du bygga ett eget.',
+          'Resten av sidan undersöker den frågan. Först följer vi med genom ett maskhål, sedan får du bygga ett eget och se vad det kräver.',
         ],
       },
     ],
@@ -158,6 +209,20 @@ export const sv = {
       exoticZone: 'exotiskt',
       steel: 'Stål',
       throatBar: 'Maskhålets hals: alltid under 1',
+      axesTurn: 'Axlarna vrids, pilen är densamma',
+      components: (x: string, y: string) => `x = ${x}   y = ${y}`,
+      length: (l: string) => `längd √(x² + y²) = ${l}`,
+      scalar: 'skalär: 1 tal',
+      vector: 'vektor: 4 tal i rumtiden',
+      tensor: 'tensor: 4 · 4 = 16 tal i rumtiden',
+      sameStep: 'samma vinkelsteg dφ',
+      equator: 'ekvatorn, θ = 90°',
+      theta: (deg: string) => `θ = ${deg}°`,
+      ratio: (s: string) => `sin θ = ${s}: sträckan är ${s} av den vid ekvatorn`,
+      curvature: 'krökning',
+      matter: 'massa och energi',
+      symmetric: 'speglade rutor är samma ekvation',
+      independent: (n: number) => `${n} av 10 oberoende ekvationer`,
     },
     showMath: 'Visa avancerad matematik',
     aiImage: 'AI-genererad illustration',
@@ -167,7 +232,7 @@ export const sv = {
       loading: (p: string) => `Räknar ljusstrålar … ${p} %`,
       noWebgl: 'Din webbläsare saknar WebGL2, så resan kan inte visas här. Resten av sidan fungerar.',
       captions: [
-        { title: 'Sida A', text: 'Långt från halsen ser himlen nästan vanlig ut. Runt halsen böjs ljuset, och genom den syns en helt annan himmel.' },
+        { title: 'Sida A', text: 'Du står stilla på Sida A, sex halsradier från halsen. Här ser himlen nästan vanlig ut. Runt halsen böjs ljuset, och genom den syns en helt annan himmel.' },
         { title: 'Mot halsen', text: 'Halsen fyller allt mer av synfältet. Ljuset från vår egen himmel trängs ihop i en tunn ring runt kanten.' },
         { title: 'Halsen', text: 'Här är radien som minst. Här bryts nollenergivillkoret alltid, så just här måste det finnas exotisk materia.' },
         { title: 'Sida B', text: 'Nu är du på andra sidan, i ett helt annat område av rumtiden.' },
@@ -299,7 +364,7 @@ export const sv = {
     plotPhiAria: 'Graf över rödförskjutningsfunktionen Φ(r).',
     throat: 'hals',
     lineBeqR: 'b = r',
-    metricNote: 'Metrisk tensor i Morris–Thorne-form, signatur (−, +, +, +). Här är G = c = 1.',
+    metricNote: 'Morris och Thornes metrik, med signaturen (−, +, +, +). Från och med här är G = c = 1: ljusets fart och gravitationskonstanten sätts till 1, så att formlerna blir kortare, och längder mäts i halsens radie r₀. Väljer du SI i panelen räknas alla siffror om till meter, kilogram och sekunder.',
     explain:
       'Radialkoordinaten r är sådan att 2πr är omkretsen av en cirkel, och r når ett minimum r₀ vid halsen. Egenavståndet l är positivt på Sida A och negativt på Sida B.',
     flare:
@@ -340,7 +405,7 @@ export const sv = {
     equationsNoteSi: 'I SI-läget skrivs c och G ut: tätheter multipliceras med c²/G och tryck med c⁴/G.',
     b3NoteTitle: 'Positiv energitäthet, men ändå exotisk',
     explain:
-      'Energitätheten ρ, den radiella spänningen τ = −p_r och det laterala trycket p_t mäts av observatörer som står stilla i maskhålet. Där ρ + p_r är negativt bryts nollenergivillkoret (NEC), och det är exotisk materia.',
+      'Energitätheten ρ, den radiella spänningen τ = −p_r och det laterala trycket p_t mäts av observatörer som står stilla i maskhålet. Det radiella trycket är p_r = −τ, så ρ + p_r = ρ − τ. Där det är negativt, alltså där spänningen är större än energitätheten, bryts nollenergivillkoret (NEC), och där krävs exotisk materia.',
   },
   form: {
     intro:
@@ -387,7 +452,7 @@ export const sv = {
   },
   paths: {
     intro:
-      'Ljus och fria partiklar följer geodeter, de rakaste möjliga banorna i den krökta rumtiden. Här skjuts de iväg från en observatör som står stilla på Sida A eller Sida B. Vinkeln mäts i observatörens egna mätstavar, från riktningen rakt mot halsen. Banorna beräknas med geodetekvationerna för just ditt maskhål, med de bevarade storheterna E och L.',
+      'Ljus och fria partiklar följer geodeter, de rakaste möjliga banorna i den krökta rumtiden. Här skjuts de iväg från en observatör som står stilla på Sida A eller Sida B. Vinkeln mäts i observatörens egna mätstavar, från riktningen rakt mot halsen. Banorna räknas ut exakt för just ditt maskhål.',
     controls: 'Skjut iväg',
     kind: 'Typ',
     light: 'Ljus',
@@ -644,7 +709,7 @@ export const sv = {
     projectTitle: 'Gymnasiearbetet',
     project: [
       'Den här webbplatsen hör till mitt gymnasiearbete i fysik på Teknikvetenskapsprogrammet vid Sundsta-Älvkullegymnasiet, 2026. Arbetet är en litteraturstudie med frågeställningen: Vilka fysikaliska förutsättningar krävs enligt den allmänna relativitetsteorin för att ett maskhål ska kunna vara genomkorsbart?',
-      'Rapporten förklarar teorin. Här kan du pröva den själv: allt som visas i verktygen räknas fram ur de exakta ekvationerna för det maskhål du har valt. Internt används G = c = 1 och signaturen (−, +, +, +), och alla längder mäts i halsens radie r₀.',
+      'Sidan förklarar teorin steg för steg och låter dig pröva den själv: allt som visas i verktygen räknas fram ur de exakta ekvationerna för det maskhål du har valt. Internt används G = c = 1 och signaturen (−, +, +, +), och alla längder mäts i halsens radie r₀.',
     ],
     report: 'Läs rapporten',
     reportSoon: 'Rapporten läggs upp här när den är klar.',
@@ -676,6 +741,5 @@ export const sv = {
     code: 'Källkod',
     top: 'Till början',
   },
-  readMore: 'Läs mer i rapporten',
   mathToggle: { show: 'Visa avancerad matematik', hide: 'Dölj avancerad matematik' },
 } as const;

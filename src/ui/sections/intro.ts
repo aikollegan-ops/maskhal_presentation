@@ -33,7 +33,7 @@ interface Step {
   /** Simulation-level math that is not in Edvin's report: hidden unless "avancerad matematik" is on. */
   readonly adv?: string;
   readonly showTex?: string;
-  readonly after?: string;
+  readonly after?: readonly string[];
   readonly problems?: readonly string[];
   readonly image?: string;
 }
@@ -54,7 +54,7 @@ function stepHtml(s: Step, i: number): string {
       ${s.text.map((p) => `<p>${p}</p>`).join('')}
       ${s.problems ? `<ol class="story__problems">${s.problems.map((p) => `<li>${p}</li>`).join('')}</ol>` : ''}
       ${s.showTex ? `<div class="eq story__eq">${tex(s.showTex, true)}</div>` : ''}
-      ${s.after ? `<p>${s.after}</p>` : ''}
+      ${(s.after ?? []).map((p) => `<p>${p}</p>`).join('')}
       ${s.note ? `<p class="story__note">${s.note}</p>` : ''}
       ${math}
       ${adv}
