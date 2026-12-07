@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sv } from '../content/sv';
 import { createControls } from './controls';
+import { fitEquations } from './math';
 import { formatFixed, formatNumber } from './format';
 import { createBuildSection } from './sections/build';
 import { createPathsSection } from './sections/banor';
@@ -253,7 +254,8 @@ export function buildApp(root: HTMLElement, store: Store): void {
     ).observe(story);
   }
 
-  setupMath(root, nav);
+  const refit = fitEquations(root);
+  setupMath(root, nav, refit);
   const lenis = setupMotion(root);
   setupPresenterKeys(root, lenis);
 }
@@ -264,7 +266,7 @@ export function buildApp(root: HTMLElement, store: Store): void {
  * aberration) is hidden by default; one switch in the navigation shows it everywhere, and each
  * hidden block also gets a small button.
  */
-function setupMath(root: HTMLElement, nav: HTMLElement): void {
+function setupMath(root: HTMLElement, nav: HTMLElement, refit: () => void): void {
   root.querySelectorAll<HTMLElement>('.card--eq').forEach((el) => {
     if (!el.closest('#bygg, #exotisk')) el.classList.add('math-only');
   });
@@ -286,6 +288,7 @@ function setupMath(root: HTMLElement, nav: HTMLElement): void {
       b.textContent = on ? sv.mathToggle.hide : sv.mathToggle.show;
     }
     ScrollTrigger.refresh();
+    refit();
   };
   nav.querySelector('.nav__inner')?.append(make('nav__math'));
   root.querySelectorAll<HTMLElement>('.math-only').forEach((el) => el.before(make('math-peek')));

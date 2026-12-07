@@ -91,7 +91,10 @@ export const sv = {
           'Den första exakta lösningen av fältekvationerna hittade Karl Schwarzschild 1916. Den beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
           'Om hela massan ryms innanför Schwarzschildradien blir den ett svart hål. Vid den radien finns en horisont: en gräns som man kan passera åt ena hållet men aldrig åt det andra (Pinochet, 2026).',
         ],
-        mathTex: ['ds^2 = -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right),\\qquad R_S = \\frac{2GM}{c^2}'],
+        mathTex: [
+          '\\begin{aligned} ds^2 = {}& -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
+          'R_S = \\frac{2GM}{c^2}',
+        ],
         math: 'Långt bort blir faktorerna 1 och metriken blir Minkowskimetriken igen. Vid $r = R_S$ går en term mot oändligheten, och där ligger horisonten.',
         adv: 'Figuren är ett inbäddningsdiagram av rummet i Schwarzschilds lösning, ritat exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
       },
@@ -113,7 +116,7 @@ export const sv = {
           'År 1988 vände Michael Morris och Kip Thorne på frågan. I stället för att börja med materian och räkna ut rumtiden bestämde de först vilken form maskhålet ska ha, och räknade sedan ut vilken materia som krävs (Lobo, 2016).',
           'Deras krav: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som går att förklara fysikaliskt (Morris & Thorne, 1988).',
         ],
-        showTex: 'ds^2 = -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right)',
+        showTex: '\\begin{aligned} ds^2 = {}& -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
         after: 'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen ligger där b(r) = r, och för att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen. Det kallas flare-out. Här skrivs c ut, som i rapporten.',
       },
       {
@@ -122,7 +125,7 @@ export const sv = {
           'Med metriken kan man räkna ut vilken energi-rörelsemängdstensor som krävs. Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen, och eftersom flare-out kräver b′(r₀) < 1 är spänningen större än energitätheten.',
           'För all materia vi känner till är det tvärtom. Stål har en energitäthet som är 10¹¹ gånger större än den spänning det tål innan det går sönder (Morris & Thorne, 1988). Materia med större spänning än energitäthet har aldrig observerats. Den kallas exotisk materia.',
         ],
-        mathTex: ['\\rho c^2 = \\frac{c^4}{8\\pi G}\\cdot\\frac{b\'}{r^2},\\qquad \\tau = \\frac{c^4}{8\\pi G}\\cdot\\frac{b/r - 2(r-b)\\Phi\'}{r^2}'],
+        mathTex: ['\\rho c^2 = \\frac{c^4}{8\\pi G}\\cdot\\frac{b\'}{r^2}', '\\tau = \\frac{c^4}{8\\pi G}\\cdot\\frac{b/r - 2(r-b)\\Phi\'}{r^2}'],
         math: 'Energitätheten $\\rho c^2$ och spänningen $\\tau$ (Morris & Thorne, 1988). Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$.'
       },
       {
