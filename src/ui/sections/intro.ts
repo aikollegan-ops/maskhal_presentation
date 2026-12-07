@@ -14,7 +14,7 @@ import type { Store } from '../state';
 const YEARS = ['1905', '1915', '1916', '1935', '1988', '2014'] as const;
 /** AI-generated mood pictures (Edvin allowed them for the parts that are not simulations). */
 const IMAGES: Record<string, string> = {
-  sky: new URL('../../assets/intro/sky.webp', import.meta.url).href,
+  edvin: new URL('../../assets/intro/edvin.webp', import.meta.url).href,
   portal: new URL('../../assets/intro/portal.webp', import.meta.url).href,
 };
 const JOURNEY_L = 6;
@@ -80,7 +80,7 @@ export function createIntroSection(store: Store): HTMLElement {
     </div>
     <div class="story">
       <div class="story__stage" aria-hidden="true">
-        ${steps.map((s, i) => (s.image && IMAGES[s.image] ? `<figure class="story__img" data-img="${i}"><img src="${IMAGES[s.image]}" alt="" loading="lazy" decoding="async"><figcaption>${t.aiImage}</figcaption></figure>` : '')).join('')}
+        ${steps.map((s, i) => (s.image && IMAGES[s.image] ? `<figure class="story__img" data-img="${i}"><img src="${IMAGES[s.image]}" alt="" style="object-position: ${s.image === 'edvin' ? '80% 35%' : '50% 50%'}" loading="lazy" decoding="async"><figcaption>${t.aiImage}</figcaption></figure>` : '')).join('')}
         <canvas class="story__canvas"></canvas>
         <ol class="story__timeline">${YEARS.map((y) => `<li data-year="${y}">${y}</li>`).join('')}</ol>
       </div>
