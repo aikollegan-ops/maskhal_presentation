@@ -1,5 +1,5 @@
 import { sv } from '../../content/sv';
-import { REPORT_URL } from '../../config';
+import { REPORT_READY, REPORT_URL } from '../../config';
 
 export type SectionId = keyof typeof sv.chapters;
 
@@ -30,14 +30,6 @@ export function createBand(id: SectionId): { section: HTMLElement; body: HTMLEle
 }
 
 export function readMoreLink(): string {
+  if (!REPORT_READY) return '';
   return `<a class="readmore" href="${REPORT_URL}" target="_blank" rel="noopener">${sv.readMore} →</a>`;
-}
-
-/** Band for a section that a later milestone builds. */
-export function createUpcoming(id: SectionId): HTMLElement {
-  const { section, body } = createBand(id);
-  section.classList.add('band--upcoming');
-  const m = (sv.chapters[id] as { milestone?: string }).milestone ?? '';
-  body.innerHTML = `<p class="upcoming reveal"><span class="upcoming__tag">${sv.upcoming.tag} ${m}</span>${sv.upcoming.body}</p>`;
-  return section;
 }
