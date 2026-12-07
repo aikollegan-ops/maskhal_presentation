@@ -9,6 +9,7 @@ import { createPathsSection } from './sections/banor';
 import { createExoticSection } from './sections/exotic';
 import { createFormSection } from './sections/form';
 import { createHero } from './sections/hero';
+import { createIntroSection } from './sections/intro';
 import { createSeeSection } from './sections/see';
 import { createSurviveSection } from './sections/overlever';
 import { createFlightSection } from './sections/flyg';
@@ -113,14 +114,16 @@ function createPanel(store: Store): HTMLElement {
   return wrap;
 }
 
-function setupMotion(root: HTMLElement): void {
+function setupMotion(root: HTMLElement): Lenis | null {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   gsap.registerPlugin(ScrollTrigger);
+  let lenis: Lenis | null = null;
 
   if (!reduced) {
-    const lenis = new Lenis({ anchors: { offset: -64 } });
+    lenis = new Lenis({ anchors: { offset: -64 } });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    const l = lenis;
+    gsap.ticker.add((t) => l.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
 
     gsap.utils.toArray<HTMLElement>('.reveal', root).forEach((el) => {
@@ -159,6 +162,46 @@ function setupMotion(root: HTMLElement): void {
   CHAPTER_ORDER.forEach((id) => {
     const el = document.getElementById(id);
     if (el) io.observe(el);
+  });  return lenis;
+}
+
+/**
+ * Presenter mode: PageDown / PageUp (what a presentation clicker sends) step through the page's
+ * stops: the hero, each step of the introduction, five places in the journey, then each chapter.
+ */
+function setupPresenterKeys(root: HTMLElement, lenis: Lenis | null): void {
+  const stops = (): number[] => {
+    const y = window.scrollY;
+    const out: number[] = [0];
+    const nav = 64;
+    root.querySelectorAll<HTMLElement>('.story__step').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      out.push(y + r.top + r.height / 2 - window.innerHeight * 0.55 + 1);
+    });
+    const j = root.querySelector<HTMLElement>('.journey');
+    if (j) {
+      const r = j.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      for (const f of [0, 0.27, 0.43, 0.62, 0.96]) out.push(y + r.top + f * span);
+    }
+    CHAPTER_ORDER.forEach((id) => {
+      if (id === 'intro') return;
+      const el = document.getElementById(id);
+      if (el) out.push(y + el.getBoundingClientRect().top - nav);
+    });
+    return out.sort((a, b) => a - b);
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
+    const tgt = e.target as HTMLElement | null;
+    if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.isContentEditable)) return;
+    e.preventDefault();
+    const y = window.scrollY;
+    const list = stops();
+    const next = e.key === 'PageDown' ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
+    if (next === undefined) return;
+    if (lenis) lenis.scrollTo(next, { duration: 1.4 });
+    else window.scrollTo({ top: next });
   });
 }
 
@@ -166,6 +209,7 @@ export function buildApp(root: HTMLElement, store: Store): void {
   const nav = createNav();
   const hero = createHero(store);
   const sections: Record<SectionId, HTMLElement> = {
+    intro: createIntroSection(store),
     bygg: createBuildSection(store),
     exotisk: createExoticSection(store),
     form: createFormSection(store),
@@ -177,18 +221,70 @@ export function buildApp(root: HTMLElement, store: Store): void {
     om: createUpcoming('om'),
   };
   for (const id of CHAPTER_ORDER) {
-    if (id !== 'bygg') attachInvalidOverlay(sections[id], store);
+    if (id !== 'bygg' && id !== 'intro') attachInvalidOverlay(sections[id], store);
   }
   const panel = createPanel(store);
   document.body.prepend(nav);
   root.replaceChildren(hero, ...CHAPTER_ORDER.map((id) => sections[id]));
   document.body.append(panel);
 
-  // The floating panel is redundant while the builder section is on screen.
+  // The floating panel is redundant while the builder is on screen, and out of place in the
+  // introduction's story (which is about the background, not the visitor's wormhole).
+  const hideFor = new Set<Element>();
   new IntersectionObserver(
-    ([entry]) => panel.classList.toggle('is-hidden', entry?.isIntersecting ?? false),
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) hideFor.add(e.target); else hideFor.delete(e.target);
+      }
+      panel.classList.toggle('is-hidden', hideFor.size > 0);
+    },
     { threshold: 0.12 },
   ).observe(sections.bygg);
+  for (const story of sections.intro.querySelectorAll('.story, .journey')) {
+    new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) hideFor.add(e.target); else hideFor.delete(e.target);
+        }
+        panel.classList.toggle('is-hidden', hideFor.size > 0);
+      },
+      { threshold: 0 },
+    ).observe(story);
+  }
 
-  setupMotion(root);
+  setupMath(root, nav);
+  const lenis = setupMotion(root);
+  setupPresenterKeys(root, lenis);
+}
+
+/**
+ * Most equations are hidden by default (Edvin's choice: the site is for upper-secondary students).
+ * One switch in the navigation shows them everywhere; each hidden block also gets a small button.
+ */
+function setupMath(root: HTMLElement, nav: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>('.card--eq').forEach((el) => {
+    if (!el.closest('#bygg')) el.classList.add('math-only');
+  });
+  const buttons: HTMLButtonElement[] = [];
+  const make = (cls: string): HTMLButtonElement => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = sv.intro.showMath;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => set(!document.body.classList.contains('math-on')));
+    buttons.push(b);
+    return b;
+  };
+  const set = (on: boolean): void => {
+    document.body.classList.toggle('math-on', on);
+    for (const b of buttons) {
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? sv.mathToggle.hide : sv.mathToggle.show;
+    }
+    ScrollTrigger.refresh();
+  };
+  nav.querySelector('.nav__inner')?.append(make('nav__math'));
+  root.querySelectorAll<HTMLElement>('.math-only').forEach((el) => el.before(make('math-peek')));
+  set(false);
 }

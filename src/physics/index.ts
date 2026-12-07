@@ -13,3 +13,4 @@ export * from './rays';
 export * from './rayTable';
 export * from './trip';
 export * from './flight';
+export * from './intro';

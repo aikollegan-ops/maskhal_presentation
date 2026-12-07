@@ -9,6 +9,7 @@ export const sv = {
     label: 'Sektioner',
     menu: 'Meny',
     sections: {
+      intro: 'Bakgrund',
       bygg: 'Bygg',
       exotisk: 'Exotisk materia',
       form: 'Form',
@@ -23,7 +24,8 @@ export const sv = {
   hero: {
     kicker: 'Gymnasiearbete i fysik',
     question: 'Vilka fysikaliska förutsättningar krävs enligt allmän relativitetsteori för att ett maskhål ska kunna vara genomkorsbart?',
-    cta: 'Bygg ditt maskhål',
+    cta: 'Börja resan',
+    ctaTools: 'Hoppa till verktygen',
     scroll: 'Scrolla',
     view: (lc: string) => `Exakt strålföljning av ditt maskhål · kameran står stilla på Sida A, l = ${lc} r₀, och ser genom halsen in i Sida B`,
     loading: 'Räknar ljusstrålar …',
@@ -32,7 +34,149 @@ export const sv = {
       'Din webbläsare saknar WebGL2, så bilden kan inte räknas fram live. Här visas en förberäknad strålföljning av Ellis-maskhålet med koordinatnät.',
     canvasAria: 'Strålföljd bild av maskhålet: halsen syns som en skiva med den andra sidans himmel, omgiven av den egna himlen som böjs runt den.',
   },
+  intro: {
+    stageAria: 'Animerad figur som hör till texten bredvid.',
+    steps: [
+      {
+        scene: 'none', year: '', kicker: 'Om mig', title: 'Varför maskhål?', image: 'sky',
+        text: [
+          'Jag heter Edvin Alenljung och går Teknikvetenskap på Sundsta-Älvkullegymnasiet. Allmän relativitetsteori har intresserat mig sedan jag var liten, och jag drömmer om att få utforska universum.',
+          'Maskhål är något som många har hört talas om, men få förstår vad det faktiskt är och hur det skulle fungera. Det gällde mig också när jag började. Den här sidan är en del av mitt gymnasiearbete, och den följer samma väg som rapporten.',
+        ],
+      },
+      {
+        scene: 'none', year: '2014', kicker: 'Maskhål på film', title: 'Interstellar', image: 'portal',
+        text: [
+          'Maskhål dyker ofta upp i böcker och filmer som en portal mellan stjärnsystem. I filmen Interstellar färdas huvudpersonen genom ett maskhål till en annan del av universum för att rädda mänskligheten.',
+          'Bilderna av filmens maskhål togs fram av effektföretaget Double Negative tillsammans med fysikern Kip Thorne, samma Thorne som 1988 skrev artikeln som mitt arbete bygger på (James m.fl., 2015). Bakom filmerna finns alltså en riktig teori: den allmänna relativitetsteorin.',
+        ],
+        note: 'Bilden är en AI-genererad illustration, inte en beräkning och inte en bild ur filmen. Längre ned på sidan är varje bild av maskhålet en exakt beräkning.',
+      },
+      {
+        scene: 'sr', year: '1905', kicker: 'Speciell relativitetsteori', title: 'Tiden är relativ',
+        text: [
+          'År 1905 publicerade Albert Einstein den speciella relativitetsteorin. Den bygger på två postulat: fysikens lagar är desamma för alla som inte accelererar, och ljuset i vakuum har samma fart för alla sådana observatörer.',
+          'Tänk dig en ljusklocka: ljus som studsar mellan två speglar, ett tick per studs. Om en likadan klocka susar förbi dig måste ljuset i den gå en längre, sned väg. Ljusets fart är ändå densamma, så den klockan tickar långsammare sett från dig. Det kallas tidsdilatation (Pössel, 2021).',
+        ],
+        math: 'Faktorn är $\\gamma = 1/\\sqrt{1 - v^2/c^2}$. Klockan i figuren har farten $v$, och siffran ovanför är $\\gamma$ för just den farten.',
+      },
+      {
+        scene: 'ekv', year: '1915', kicker: 'Allmän relativitetsteori', title: 'Gravitation eller acceleration?',
+        text: [
+          'Tio år senare, 1915, utökade Einstein teorin så att den också omfattar gravitation. Tänk dig att du står i en hiss utan fönster och släpper en boll. Den faller, men du kan inte avgöra om hissen står på jorden eller är en raket i rymden som accelererar med 9,82 m/s². Det kallas ekvivalensprincipen.',
+          'Einstein drog slutsatsen att gravitation inte är en kraft, utan en krökning av rumtiden (Pössel, 2005). Helt omöjligt att skilja är det ändå inte: gravitationen är olika stark på olika ställen, så olika delar av en kropp dras olika mycket. Det kallas tidvattenkrafter, och de kommer tillbaka när vi reser genom maskhålet.',
+        ],
+      },
+      {
+        scene: 'geodet', year: '1915', kicker: 'Krökt rumtid', title: 'Den rakaste vägen',
+        text: [
+          'Enligt allmän relativitetsteori färdas allt längs de rakaste möjliga linjerna i rumtiden. De kallas geodeter. I platt rumtid är de vanliga raka linjer. När rumtiden är krökt kan två geodeter som börjar parallellt närma sig varandra, utan att någon kraft verkar. Det är det vi upplever som gravitation (Einstein Online, u.å.-a).',
+          'Två personer som går rakt norrut från ekvatorn möts till slut vid nordpolen, fast ingen av dem har svängt. Massa och energi kröker rumtiden, och krökningen bestämmer i sin tur hur massa och energi rör sig, en ”kosmisk dans” (Einstein Online, u.å.-b). Sambandet beskrivs av Einsteins fältekvationer.',
+        ],
+        mathTex: 'G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}',
+        math: 'Vänsterledet beskriver rumtidens krökning och högerledet dess innehåll av massa och energi, energi-rörelsemängdstensorn $T_{\\mu\\nu}$. Ekvationen ryms på en rad men är egentligen 16 ekvationer.',
+      },
+      {
+        scene: 'metrik', year: '1915', kicker: 'Metriken', title: 'Pythagoras sats i ett krökt rum',
+        text: [
+          'Allmän relativitetsteori bygger på geometri. Zoomar man in tillräckligt nära en punkt på en krökt yta ser den platt ut, precis som jorden verkar platt för oss. Där gäller Pythagoras sats för oändligt korta sträckor (Pinochet, 2026).',
+          'Den metriska tensorn bygger ut Pythagoras sats till krökta rum, fler dimensioner och tid. En sådan regel kallas en metrik. Den berättar hur tid och avstånd mäts på varje plats, och ur den kan man räkna ut rumtidens krökning.',
+        ],
+        mathTex: 'ds^2 = -c^2\\,dt^2 + dx^2 + dy^2 + dz^2',
+        math: 'Minkowskimetriken, för platt rumtid. Tiden har motsatt tecken mot rummet, eftersom tid och rum är fundamentalt olika.',
+      },
+      {
+        scene: 'schwarzschild', year: '1916', kicker: 'Svarta hål', title: 'Schwarzschilds lösning',
+        text: [
+          'Den första exakta lösningen av fältekvationerna hittade Karl Schwarzschild 1916. Den beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
+          'Om hela massan ryms innanför Schwarzschildradien blir den ett svart hål. Vid den radien finns en horisont: en gräns som man kan passera åt ena hållet men aldrig åt det andra (Pinochet, 2026).',
+        ],
+        mathTex: 'ds^2 = -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right),\\qquad R_S = \\frac{2GM}{c^2}',
+        math: 'Figuren är ett inbäddningsdiagram av rummet i Schwarzschilds lösning, ritat exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
+      },
+      {
+        scene: 'bro', year: '1935', kicker: 'Det första maskhålet', title: 'Einstein–Rosen-bron',
+        text: [
+          'Redan 1916 räknade Ludwig Flamm ut hur rummet i Schwarzschilds lösning är format. Ritat som en yta blir det två trattar som möts vid horisonten. Einstein och Rosen tolkade det 1935 som en bro, mellan två ställen i vårt universum eller mellan två olika universum (Lobo, 2016; Morris & Thorne, 1988).',
+          'Men bron går inte att resa genom (Morris & Thorne, 1988):',
+        ],
+        problems: [
+          'Horisonten släpper bara igenom saker åt ena hållet.',
+          'Tidvattenkrafterna skulle döda en resenär om inte massan var över 10⁴ solmassor.',
+          'Bron är inte statisk. Den kollapsar så snabbt att inte ens ljus hinner igenom.',
+        ],
+      },
+      {
+        scene: 'mt', year: '1988', kicker: 'Morris och Thorne', title: 'Ett maskhål man kan resa genom',
+        text: [
+          'År 1988 vände Michael Morris och Kip Thorne på frågan. I stället för att börja med materian och räkna ut rumtiden bestämde de först vilken form maskhålet ska ha, och räknade sedan ut vilken materia som krävs (Lobo, 2016).',
+          'Deras krav: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som går att förklara fysikaliskt (Morris & Thorne, 1988).',
+        ],
+        showTex: 'ds^2 = -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right)',
+        after: 'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen ligger där b(r) = r, och för att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen. Det kallas flare-out. Här skrivs c ut, som i rapporten.',
+      },
+      {
+        scene: 'exotisk', year: '1988', kicker: 'Priset', title: 'Exotisk materia',
+        text: [
+          'Med metriken kan man räkna ut vilken energi-rörelsemängdstensor som krävs. Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen, och eftersom flare-out kräver b′(r₀) < 1 är spänningen större än energitätheten.',
+          'För all materia vi känner till är det tvärtom. Stål har en energitäthet som är 10¹¹ gånger större än den spänning det tål innan det går sönder (Morris & Thorne, 1988). Materia med större spänning än energitäthet har aldrig observerats. Den kallas exotisk materia.',
+        ],
+        math: 'Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$ (Morris & Thorne, 1988).',
+      },
+      {
+        scene: 'fraga', year: '', kicker: 'Frågeställning', title: 'Vilka fysikaliska förutsättningar krävs enligt den allmänna relativitetsteorin för att ett maskhål ska kunna vara genomkorsbart?',
+        text: [
+          'Resten av sidan undersöker den frågan. Först följer vi med genom ett maskhål, sedan får du bygga ett eget.',
+        ],
+      },
+    ],
+    fig: {
+      rest: 'I vila',
+      moving: (v: string) => `Rör sig med ${v} c`,
+      ticks: (n: string) => `${n} tick`,
+      slower: (g: string) => `Tickar ${g} gånger långsammare`,
+      earth: 'Hiss på jorden',
+      rocket: 'Raket i rymden, 9,82 m/s²',
+      same: 'Samma fall',
+      parallel: 'parallella vid ekvatorn',
+      meet: 'möts vid polen',
+      curved: 'Krökt yta',
+      flat: 'Nära en punkt: nästan platt',
+      horizon: 'horisont, r = R_S',
+      embedding: 'Inbäddningsdiagram, exakt för Schwarzschilds lösning',
+      ourUniverse: 'vårt universum',
+      otherSide: 'andra sidan',
+      throat: 'hals, r = r₀',
+      ellis: 'Inbäddningsdiagram, exakt för Ellis-maskhålet',
+      axis: 'energitäthet delat med spänning',
+      equal: 'lika stora',
+      exoticZone: 'exotiskt',
+      steel: 'Stål',
+      throatBar: 'Maskhålets hals: alltid under 1',
+    },
+    showMath: 'Visa matematiken',
+    aiImage: 'AI-genererad illustration',
+    journey: {
+      title: 'Genom halsen',
+      lead: 'Scrolla för att flytta dig genom maskhålet. Varje bild är en exakt strålföljning för en observatör som står stilla på den platsen, för maskhålet som är valt just nu.',
+      loading: (p: string) => `Räknar ljusstrålar … ${p} %`,
+      noWebgl: 'Din webbläsare saknar WebGL2, så resan kan inte visas här. Resten av sidan fungerar.',
+      captions: [
+        { title: 'Sida A', text: 'Långt från halsen ser himlen nästan vanlig ut. Runt halsen böjs ljuset, och genom den syns en helt annan himmel.' },
+        { title: 'Mot halsen', text: 'Halsen fyller allt mer av synfältet. Ljuset från vår egen himmel trängs ihop i en tunn ring runt kanten.' },
+        { title: 'Halsen', text: 'Här är radien som minst. Här bryts nollenergivillkoret, och här måste den exotiska materien finnas.' },
+        { title: 'Sida B', text: 'Nu är du på andra sidan, i ett helt annat område av rumtiden.' },
+        { title: 'Vänd dig om', text: 'Bakom dig syns hemmets himmel, genom halsen.' },
+      ],
+      cta: 'Bygg ditt eget maskhål',
+      where: (l: string) => `l = ${l} r₀`,
+    },
+  },
   chapters: {
+    intro: {
+      title: 'Bakgrund',
+      lead: 'Innan vi bygger ett eget maskhål: vad säger relativitetsteorin, och varför går det första maskhålet som hittades inte att resa genom?',
+    },
     bygg: {
       title: 'Bygg ditt maskhål',
       lead: 'Välj en formfunktion b(r) och en rödförskjutningsfunktion Φ(r) med reglagen. Formfunktionen bestämmer rummets form, rödförskjutningsfunktionen bestämmer hur tiden går. Sex villkor kontrolleras direkt, och alla andra sektioner använder maskhålet du bygger här.',
@@ -497,4 +641,5 @@ export const sv = {
     eqNote: 'Här är $c = 1$. Resenärens bas är en lorentztransformation av de stillastående observatörernas bas med farten $v$ i radiell riktning (Morris och Thorne 1988, ekv. (42)).',
   },
   readMore: 'Läs mer i rapporten',
+  mathToggle: { show: 'Visa matematiken', hide: 'Dölj matematiken' },
 } as const;
