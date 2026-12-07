@@ -354,3 +354,20 @@ a { color: var(--accent); }
   .inset canvas { height: 80px; }
   .seeview__hint { right: 170px; }
 }
+
+/* ---------- Glowing cursor (fine pointers only, see src/ui/cursor.ts) ---------- */
+.cursor-glow, .cursor-ring, .cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; will-change: transform; }
+.cursor-glow::before, .cursor-ring::before, .cursor-dot::before { content: ''; position: absolute; border-radius: 50%; transition: opacity .25s, width .25s, height .25s, margin .25s, background .25s, border-color .25s; }
+.cursor-glow::before { width: 420px; height: 420px; margin: -210px 0 0 -210px; background: radial-gradient(circle, rgba(227, 196, 143, 0.13) 0%, rgba(227, 196, 143, 0.05) 35%, transparent 68%); mix-blend-mode: screen; }
+.cursor-ring::before { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid rgba(227, 196, 143, 0.55); box-shadow: 0 0 14px rgba(227, 196, 143, 0.25); }
+.cursor-dot::before { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent); box-shadow: 0 0 10px 2px rgba(227, 196, 143, 0.7); }
+.cursor-active .cursor-ring::before { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: rgba(227, 196, 143, 0.08); border-color: var(--accent); }
+.cursor-down .cursor-ring::before { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.cursor-hidden .cursor-glow, .cursor-hidden .cursor-ring, .cursor-hidden .cursor-dot,
+.cursor-native .cursor-ring, .cursor-native .cursor-dot { opacity: 0; }
+.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label, .has-cursor summary,
+.has-cursor .seg__item, .has-cursor .seg__item input, .has-cursor .slider input[type='range'] { cursor: none; }
+/* Native cursor stays over text inputs and sliders so precise adjustment is never obscured. */
+.has-cursor input, .has-cursor select, .has-cursor textarea,
+.has-cursor .slider input[type='range'], .has-cursor .seg__item input { cursor: auto; }
+.has-cursor .slider input[type='range'] { cursor: pointer; }
