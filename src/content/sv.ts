@@ -45,7 +45,7 @@ export const sv = {
     stageAria: 'Animerad figur som hör till texten bredvid.',
     steps: [
       {
-        scene: 'none', year: '', kicker: 'Om mig', title: 'Varför maskhål?', image: 'sky',
+        scene: 'none', year: '', kicker: 'Om mig', title: 'Varför maskhål?', image: 'edvin',
         text: [
           'Jag heter Edvin Alenljung och går Teknikvetenskap på Sundsta-Älvkullegymnasiet. Allmän relativitetsteori har intresserat mig sedan jag var liten, och jag drömmer om att få utforska universum.',
           'Maskhål är något som många har hört talas om, men få förstår vad det faktiskt är och hur det skulle fungera. Det gällde mig också när jag började. Den här sidan hör till mitt gymnasiearbete. Här förklarar jag steg för steg, från grunden, vad som krävs för att man ska kunna resa genom ett maskhål. Du behöver inte kunna mer fysik än den man läser på gymnasiet.',
@@ -740,7 +740,7 @@ export const sv = {
     ai: [
       'Webbplatsen är byggd med hjälp av AI: Claude från Anthropic, i verktyget Claude Code. Jag bestämde innehållet, ordningen och utseendet, och godkände varje steg. AI:n skrev programkoden och de förklarande texterna utifrån min rapport, Morris och Thornes artikel och en kravspecifikation för webbplatsen.',
       'Fysiken i koden kontrolleras med automatiska tester mot kända exakta resultat, till exempel Ellis-maskhålet och den svaga ljusböjningen långt från halsen. En separat AI-granskare jämförde dessutom formlerna med Morris och Thornes artikel.',
-      'Två stämningsbilder i avsnittet Bakgrund är AI-genererade (med vidIQ) och märkta som illustrationer. Alla andra bilder räknas fram av sidan själv.',
+      'Två bilder i avsnittet Bakgrund är AI-genererade med vidIQ och märkta som illustrationer: en bild av mig i ett rymdskepp, gjord utifrån ett foto av mig, och en stämningsbild till avsnittet om Interstellar. Alla andra bilder räknas fram av sidan själv.',
     ],
     sourcesTitle: 'Källor',
     sources: [
