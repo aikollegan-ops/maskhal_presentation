@@ -8,7 +8,7 @@ import { formatFixed, formatLengthMeters } from './format';
 import { tex } from './math';
 import { R0_SI_MAX, R0_SI_MIN, defaultShape, sameParams, type Store } from './state';
 
-interface SliderDef {
+export interface SliderDef {
   readonly label: string;
   readonly min: number;
   readonly max: number;
@@ -21,7 +21,7 @@ interface SliderDef {
 
 let uid = 0;
 
-function makeSlider(def: SliderDef): { el: HTMLElement; sync: () => void } {
+export function makeSlider(def: SliderDef): { el: HTMLElement; sync: () => void } {
   const id = `sl${uid++}`;
   const el = document.createElement('div');
   el.className = 'slider';

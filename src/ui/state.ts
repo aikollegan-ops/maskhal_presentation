@@ -9,9 +9,11 @@ import {
   PARAM_RANGES,
   PRESETS,
   buildGeometryTable,
+  buildRadialMap,
   checkWormhole,
   makeWormhole,
   type GeometryTable,
+  type RadialMap,
   type ShapeFamily,
   type ShapeParams,
   type ValidityReport,
@@ -73,6 +75,8 @@ export class Store {
   private queued = false;
   private tableFor: Evaluated | null = null;
   private table: GeometryTable | null = null;
+  private mapFor: Evaluated | null = null;
+  private map: RadialMap | null = null;
 
   constructor(
     initial?: Partial<AppState>,
@@ -125,6 +129,18 @@ export class Store {
       this.tableFor = this.eff;
     }
     return this.table;
+  }
+
+  /**
+   * Radial map (exact l(u), z(u) on a graded grid reaching |l| = 400 r0) for the effective wormhole,
+   * built lazily and cached. Used for surfaces and geodesics.
+   */
+  radialMap(): RadialMap {
+    if (this.map === null || this.mapFor !== this.eff) {
+      this.map = buildRadialMap(this.eff.wormhole, 400, this.eff.report.embeddingLimitR);
+      this.mapFor = this.eff;
+    }
+    return this.map;
   }
 
   subscribe(fn: () => void): () => void {

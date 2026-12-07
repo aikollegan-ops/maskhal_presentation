@@ -51,3 +51,7 @@ Hard rules (details in the brief):
 - `src/ui/state.ts` is the global `Store` (`store.state`, `store.current` = sliders' wormhole, `store.effective` = last valid wormhole, `store.subscribe`). Sections read `effective`; only the builder shows `current`.
 - Add a section: build it with `createBand(id)` from `src/ui/sections/shared.ts`, register it in `src/ui/layout.ts`, and call `attachInvalidOverlay` there. Plots use `Plot` in `src/ui/plot.ts`; equations use `tex()` (KaTeX).
 - Runtime deps now: GSAP, Lenis, KaTeX.
+
+**3D and paths (M3)**
+- `src/render/embeddingView.ts` is the Three.js scene (own orbit camera; load it with `loadEmbeddingView()` from `src/render/loadView.ts`, never import it statically). `src/render/surfaceData.ts` is pure data (testable without WebGL). Runtime deps now also include three.
+- Geodesic launches: `traceRay` in `src/physics/rays.ts`; angle θ from the direction towards the throat. Use `store.radialMap()` (exact, |l| ≤ 400) for surfaces and geodesics.

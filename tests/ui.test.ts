@@ -60,3 +60,29 @@ describe('Store', () => {
     expect(t.l.length).toBeGreaterThan(100);
   });
 });
+
+describe('M3 helpers', () => {
+  it('necSummary: whole surface, only near the throat, or partial', async () => {
+    const { necSummary } = await import('../src/ui/sections/form');
+    expect(necSummary([-1, -0.5, -0.1], [1, 2, 3])).toEqual({ kind: 'all' });
+    expect(necSummary([-1, -0.5, 0.2, 0.3], [1, 2, 3, 4])).toEqual({ kind: 'until', r: 2.5 });
+    expect(necSummary([-1, 0.5, -0.2], [1, 2, 3])).toEqual({ kind: 'partial' });
+  });
+  it('decimate keeps first and last sample and at most the requested count', async () => {
+    const { decimate } = await import('../src/ui/sections/banor');
+    const a = Array.from({ length: 1000 }, (_, i) => i);
+    const d = decimate(a, 100);
+    expect(d).toHaveLength(100);
+    expect(d[0]).toBe(0);
+    expect(d[99]).toBe(999);
+    expect(decimate([1, 2, 3], 100)).toEqual([1, 2, 3]);
+  });
+  it('Store.radialMap is cached per wormhole and reaches |l| = 400', () => {
+    const s = new Store();
+    const m = s.radialMap();
+    expect(s.radialMap()).toBe(m);
+    expect(m.lMax).toBeGreaterThanOrEqual(400);
+    s.set({ params: PRESETS.mtWithMass });
+    expect(s.radialMap()).not.toBe(m);
+  });
+});

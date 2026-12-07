@@ -5,7 +5,9 @@ import { sv } from '../content/sv';
 import { createControls } from './controls';
 import { formatFixed, formatNumber } from './format';
 import { createBuildSection } from './sections/build';
+import { createPathsSection } from './sections/banor';
 import { createExoticSection } from './sections/exotic';
+import { createFormSection } from './sections/form';
 import { createHero } from './sections/hero';
 import { CHAPTER_ORDER, createUpcoming, type SectionId } from './sections/shared';
 import type { Store } from './state';
@@ -169,8 +171,8 @@ export function buildApp(root: HTMLElement, store: Store): void {
   const sections: Record<SectionId, HTMLElement> = {
     bygg: createBuildSection(store),
     exotisk: createExoticSection(store),
-    form: createUpcoming('form'),
-    banor: createUpcoming('banor'),
+    form: createFormSection(store),
+    banor: createPathsSection(store),
     se: createUpcoming('se'),
     resan: createUpcoming('resan'),
     overlever: createUpcoming('overlever'),

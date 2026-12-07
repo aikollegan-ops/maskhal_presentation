@@ -36,3 +36,18 @@ One short entry per milestone: date, what was built, decisions taken, known issu
 - Checked: lint, 54/54 tests (new `tests/ui.test.ts`), build; no console errors at 1440 px and 390 px; no horizontal overflow at 360 px.
 - Known issues: placeholder hero until M4; `REPORT_URL` still a placeholder; plot x-range is fixed to 6 r0.
 - Next: M3 3D form + Banor (Sonnet, high).
+
+## M3 3D form + Banor (2026-12-07)
+- Built: section 04 "Maskhålets form" (Three.js embedding surface, both sheets, rotate/zoom with drag, buttons or keys, grow-in animation from the throat, colour by |ρ + p_r| on a logarithmic (4 decades) or linear scale with a legend in r₀⁻² or Pa, extent slider 2–20 r₀, readouts incl. the exact throat curvature d²r/dz² = (1 − b′(r₀))/(2r₀), equations with KaTeX). Section 05 "Banor genom maskhålet" (light or massive particle with speed v, start side and distance, launch angle θ, single ray or a 15-ray fan, animated; paths lifted onto the 3D surface at z(l) and drawn in a 2D diagram with the compactification ϱ(l) = ½ + arctan(l/ℓ₀)/π, ℓ₀ = 4 r₀; outcome through/back/orbiting, minimum r, constraint drift, bracket for the through/back boundary).
+- New code: `src/physics/rays.ts` (launch from a static observer, fan angles, minimum radius), `src/render/` (`surfaceData.ts`, `colorScale.ts`, `pathMap.ts`, `embeddingView.ts`, `thickLines.ts`, `loadView.ts`), `src/ui/sections/form.ts` and `banor.ts`, `src/ui/pathDiagram.ts`, `src/ui/widgets.ts`, `Store.radialMap()` (exact l(u), z(u) out to |l| = 400).
+- Decisions:
+  - three (and @types/three) added as runtime/dev dependency: the brief names Three.js; it is loaded lazily (own chunk, ~135 kB gzip) so the first paint is unaffected.
+  - Own orbit camera instead of OrbitControls: mouse wheel and one-finger vertical drags keep scrolling the page; zoom by buttons or +/− keys; touch drags rotate horizontally only. Auto-rotation stops at the first interaction and is off under `prefers-reduced-motion`.
+  - Surface sampled in u (r = r0 + u²) with exact normals from dr/du = 2u and dz/du; vertex colours follow |ρ + p_r| (log scale by default, since the values fall off like r⁻⁴). Shading is only for the 3D impression.
+  - Launch angle θ is measured in the static observer's frame from the direction towards the throat; negative θ is the mirror image. A fan is 15 rays over θ ± spread.
+  - With Φ ≡ 0 a massive particle's path has the same shape as a light ray's (static, ultrastatic space), so only the timing differs; the page says so.
+  - Paths are drawn without depth test so they are always visible; in the 3D view they are clipped at the displayed radius (1.25 × start radius, min 4 r₀). Thick lines are screen-space ribbons in a small shader.
+  - 'orbiting' means the step cap (12 000 steps) was reached without escape; for bound massive particles (e.g. the M&T example with mass, v = 0.1) that is the expected result.
+- Checked: lint, 73/73 tests (27 new: rays, surface data incl. curvature at the throat, B3 limit, colour scale, compactification, helpers), build; no console errors at 1440 px and 390 px (headless Chromium with software WebGL); no horizontal overflow at 390 px. Not measured: frame rate on real hardware.
+- Known issues: the 3D path view does not mark the start point; the chunk-size warning for the three chunk during `npm run build` is expected. Frame-rate target (60 fps at 1080p) is checked in M4 together with the ray tracer.
+- Next: M4 ray tracer + hero (Opus, high effort; physics-reviewer at the end).
