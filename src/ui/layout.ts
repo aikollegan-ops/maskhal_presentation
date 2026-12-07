@@ -9,6 +9,7 @@ import { createPathsSection } from './sections/banor';
 import { createExoticSection } from './sections/exotic';
 import { createFormSection } from './sections/form';
 import { createHero } from './sections/hero';
+import { createSeeSection } from './sections/see';
 import { CHAPTER_ORDER, createUpcoming, type SectionId } from './sections/shared';
 import type { Store } from './state';
 
@@ -112,7 +113,6 @@ function createPanel(store: Store): HTMLElement {
 function setupMotion(root: HTMLElement): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   gsap.registerPlugin(ScrollTrigger);
-  const sky = document.querySelector<HTMLElement>('#sky');
 
   if (!reduced) {
     const lenis = new Lenis({ anchors: { offset: -64 } });
@@ -136,12 +136,6 @@ function setupMotion(root: HTMLElement): void {
       yPercent: -18, opacity: 0.0, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true },
     });
-    if (sky) {
-      gsap.to(sky, {
-        opacity: 0.28, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-      });
-    }
   }
 
   // Highlight the current section in the navigation.
@@ -167,13 +161,13 @@ function setupMotion(root: HTMLElement): void {
 
 export function buildApp(root: HTMLElement, store: Store): void {
   const nav = createNav();
-  const hero = createHero();
+  const hero = createHero(store);
   const sections: Record<SectionId, HTMLElement> = {
     bygg: createBuildSection(store),
     exotisk: createExoticSection(store),
     form: createFormSection(store),
     banor: createPathsSection(store),
-    se: createUpcoming('se'),
+    se: createSeeSection(store),
     resan: createUpcoming('resan'),
     overlever: createUpcoming('overlever'),
     flyg: createUpcoming('flyg'),

@@ -10,3 +10,4 @@ export * from './geodesics';
 export * from './traveler';
 export * from './units';
 export * from './rays';
+export * from './rayTable';
