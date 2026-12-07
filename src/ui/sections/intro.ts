@@ -29,7 +29,9 @@ interface Step {
   readonly text: readonly string[];
   readonly note?: string;
   readonly math?: string;
-  readonly mathTex?: string;
+  readonly mathTex?: readonly string[];
+  /** Simulation-level math that is not in Edvin's report: hidden unless "avancerad matematik" is on. */
+  readonly adv?: string;
   readonly showTex?: string;
   readonly after?: string;
   readonly problems?: readonly string[];
@@ -41,8 +43,9 @@ const smooth = (x: number): number => { const y = clamp01(x); return y * y * (3 
 
 function stepHtml(s: Step, i: number): string {
   const math = s.math || s.mathTex
-    ? `<div class="math-only story__math">${s.mathTex ? `<div class="eq">${tex(s.mathTex, true)}</div>` : ''}${s.math ? `<p>${mathText(s.math)}</p>` : ''}</div>`
+    ? `<div class="story__math">${(s.mathTex ?? []).map((m) => `<div class="eq">${tex(m, true)}</div>`).join('')}${s.math ? `<p>${mathText(s.math)}</p>` : ''}</div>`
     : '';
+  const adv = s.adv ? `<div class="math-only story__math story__math--adv"><p>${mathText(s.adv)}</p></div>` : '';
   const isQuestion = s.scene === 'fraga';
   return `
     <article class="story__step${isQuestion ? ' story__step--question' : ''}" data-step="${i}">
@@ -54,6 +57,7 @@ function stepHtml(s: Step, i: number): string {
       ${s.after ? `<p>${s.after}</p>` : ''}
       ${s.note ? `<p class="story__note">${s.note}</p>` : ''}
       ${math}
+      ${adv}
     </article>`;
 }
 

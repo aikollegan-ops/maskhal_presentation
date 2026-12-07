@@ -259,12 +259,14 @@ export function buildApp(root: HTMLElement, store: Store): void {
 }
 
 /**
- * Most equations are hidden by default (Edvin's choice: the site is for upper-secondary students).
- * One switch in the navigation shows them everywhere; each hidden block also gets a small button.
+ * The math in Edvin's report (intro, metric, b and Φ, the stress–energy at the throat) is always
+ * shown. The simulation's advanced math (geodesics, ray tracing, embedding integrals, traveler,
+ * aberration) is hidden by default; one switch in the navigation shows it everywhere, and each
+ * hidden block also gets a small button.
  */
 function setupMath(root: HTMLElement, nav: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('.card--eq').forEach((el) => {
-    if (!el.closest('#bygg')) el.classList.add('math-only');
+    if (!el.closest('#bygg, #exotisk')) el.classList.add('math-only');
   });
   const buttons: HTMLButtonElement[] = [];
   const make = (cls: string): HTMLButtonElement => {
