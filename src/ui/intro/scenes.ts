@@ -467,7 +467,7 @@ function morrisThorne(f: SceneFrame): void {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Energy density divided by tension, on a log axis: steel (M&T 1988) vs. a wormhole throat.
+// Energy density divided by tension, on a log axis: the strongest steel (> 10^11, see sv.ts) vs. a wormhole throat.
 
 function exoticBars(f: SceneFrame): void {
   const { ctx, w, h, p } = f;
@@ -499,7 +499,7 @@ function exoticBars(f: SceneFrame): void {
   ctx.fillStyle = rgba(BLUE, 0.7);
   ctx.fillRect(X(0), steelY - 9, (X(11) - X(0)) * grow, 18);
   label(ctx, t.steel, X(0) + 10, steelY - 24, { size: 13, align: 'left' });
-  label(ctx, '10¹¹', X(0) + (X(11) - X(0)) * grow + 8, steelY, { size: 13, align: 'left', alpha: grow });
+  label(ctx, '> 10¹¹', X(0) + (X(11) - X(0)) * grow + 8, steelY, { size: 13, align: 'left', alpha: grow });
 
   const wy = h * 0.54;
   const g2 = smooth((p - 0.35) * 2.5);

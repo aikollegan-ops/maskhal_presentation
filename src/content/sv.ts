@@ -23,7 +23,7 @@ export const sv = {
   },
   hero: {
     kicker: 'Gymnasiearbete i fysik',
-    question: 'Vilka fysikaliska förutsättningar krävs enligt allmän relativitetsteori för att ett maskhål ska kunna vara genomkorsbart?',
+    question: 'Vilka fysikaliska förutsättningar krävs enligt den allmänna relativitetsteorin för att ett maskhål ska kunna vara genomkorsbart?',
     cta: 'Börja resan',
     ctaTools: 'Hoppa till verktygen',
     scroll: 'Scrolla',
@@ -70,11 +70,11 @@ export const sv = {
       {
         scene: 'geodet', year: '1915', kicker: 'Krökt rumtid', title: 'Den rakaste vägen',
         text: [
-          'Enligt allmän relativitetsteori färdas allt längs de rakaste möjliga linjerna i rumtiden. De kallas geodeter. I platt rumtid är de vanliga raka linjer. När rumtiden är krökt kan två geodeter som börjar parallellt närma sig varandra, utan att någon kraft verkar. Det är det vi upplever som gravitation (Einstein Online, u.å.-a).',
+          'Enligt allmän relativitetsteori färdas allt som faller fritt, alltså allt som bara påverkas av gravitationen, längs de rakaste möjliga linjerna i rumtiden. Det gäller också ljus. Linjerna kallas geodeter. I platt rumtid är de vanliga raka linjer. När rumtiden är krökt kan två geodeter som börjar parallellt närma sig varandra, utan att någon kraft verkar. Det är det vi upplever som gravitation (Einstein Online, u.å.-a).',
           'Två personer som går rakt norrut från ekvatorn möts till slut vid nordpolen, fast ingen av dem har svängt. Massa och energi kröker rumtiden, och krökningen bestämmer i sin tur hur massa och energi rör sig, en ”kosmisk dans” (Einstein Online, u.å.-b). Sambandet beskrivs av Einsteins fältekvationer.',
         ],
         mathTex: 'G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}',
-        math: 'Vänsterledet beskriver rumtidens krökning och högerledet dess innehåll av massa och energi, energi-rörelsemängdstensorn $T_{\\mu\\nu}$. Ekvationen ryms på en rad men är egentligen 16 ekvationer.',
+        math: 'Vänsterledet beskriver rumtidens krökning och högerledet dess innehåll av massa och energi, energi-rörelsemängdstensorn $T_{\\mu\\nu}$. Ekvationen ryms på en rad men är egentligen 16 ekvationer. Eftersom båda tensorerna är symmetriska är bara 10 av dem oberoende.',
       },
       {
         scene: 'metrik', year: '1915', kicker: 'Metriken', title: 'Pythagoras sats i ett krökt rum',
@@ -88,7 +88,7 @@ export const sv = {
       {
         scene: 'schwarzschild', year: '1916', kicker: 'Svarta hål', title: 'Schwarzschilds lösning',
         text: [
-          'Den första exakta lösningen av fältekvationerna hittade Karl Schwarzschild 1916. Den beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
+          'Den första exakta icke-triviala lösningen av fältekvationerna publicerade Karl Schwarzschild 1916. Den triviala lösningen är tom, platt rumtid utan någon krökning alls. Den beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
           'Om hela massan ryms innanför Schwarzschildradien blir den ett svart hål. Vid den radien finns en horisont: en gräns som man kan passera åt ena hållet men aldrig åt det andra (Pinochet, 2026).',
         ],
         mathTex: 'ds^2 = -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right),\\qquad R_S = \\frac{2GM}{c^2}',
@@ -97,7 +97,7 @@ export const sv = {
       {
         scene: 'bro', year: '1935', kicker: 'Det första maskhålet', title: 'Einstein–Rosen-bron',
         text: [
-          'Redan 1916 räknade Ludwig Flamm ut hur rummet i Schwarzschilds lösning är format. Ritat som en yta blir det två trattar som möts vid horisonten. Einstein och Rosen tolkade det 1935 som en bro, mellan två ställen i vårt universum eller mellan två olika universum (Lobo, 2016; Morris & Thorne, 1988).',
+          'Redan 1916 räknade Ludwig Flamm ut hur rummet i Schwarzschilds lösning är format. Ritat som en yta blir det två trattar som möts vid horisonten. Einstein och Rosen använde samma geometri 1935 i en modell av elementarpartiklar, som en bro mellan två likadana rum. Samma lösning kan beskriva en bro mellan två olika universum eller mellan två avlägsna ställen i vårt eget (Lobo, 2016; Morris & Thorne, 1988).',
           'Men bron går inte att resa genom (Morris & Thorne, 1988):',
         ],
         problems: [
@@ -110,7 +110,7 @@ export const sv = {
         scene: 'mt', year: '1988', kicker: 'Morris och Thorne', title: 'Ett maskhål man kan resa genom',
         text: [
           'År 1988 vände Michael Morris och Kip Thorne på frågan. I stället för att börja med materian och räkna ut rumtiden bestämde de först vilken form maskhålet ska ha, och räknade sedan ut vilken materia som krävs (Lobo, 2016).',
-          'Deras krav: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som går att förklara fysikaliskt (Morris & Thorne, 1988).',
+          'Bland deras krav fanns: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som är fysikaliskt rimlig (Morris & Thorne, 1988).',
         ],
         showTex: 'ds^2 = -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right)',
         after: 'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen ligger där b(r) = r, och för att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen. Det kallas flare-out. Här skrivs c ut, som i rapporten.',
@@ -119,7 +119,7 @@ export const sv = {
         scene: 'exotisk', year: '1988', kicker: 'Priset', title: 'Exotisk materia',
         text: [
           'Med metriken kan man räkna ut vilken energi-rörelsemängdstensor som krävs. Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen, och eftersom flare-out kräver b′(r₀) < 1 är spänningen större än energitätheten.',
-          'För all materia vi känner till är det tvärtom. Stål har en energitäthet som är 10¹¹ gånger större än den spänning det tål innan det går sönder (Morris & Thorne, 1988). Materia med större spänning än energitäthet har aldrig observerats. Den kallas exotisk materia.',
+          'För all materia vi känner till är det tvärtom. Även det starkaste stålet har en energitäthet ρc² ≈ 7 · 10²⁰ Pa, som är mer än 10¹¹ gånger större än den största spänning det tål innan det går sönder, högst omkring 2,7 · 10⁹ Pa (Ultimate tensile strength, u.å.). Inget känt material har större spänning än energitäthet (Morris & Thorne, 1988). Sådan materia kallas exotisk materia.',
         ],
         math: 'Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$ (Morris & Thorne, 1988).',
       },
@@ -164,7 +164,7 @@ export const sv = {
       captions: [
         { title: 'Sida A', text: 'Långt från halsen ser himlen nästan vanlig ut. Runt halsen böjs ljuset, och genom den syns en helt annan himmel.' },
         { title: 'Mot halsen', text: 'Halsen fyller allt mer av synfältet. Ljuset från vår egen himmel trängs ihop i en tunn ring runt kanten.' },
-        { title: 'Halsen', text: 'Här är radien som minst. Här bryts nollenergivillkoret, och här måste den exotiska materien finnas.' },
+        { title: 'Halsen', text: 'Här är radien som minst. Här bryts nollenergivillkoret alltid, så just här måste det finnas exotisk materia.' },
         { title: 'Sida B', text: 'Nu är du på andra sidan, i ett helt annat område av rumtiden.' },
         { title: 'Vänd dig om', text: 'Bakom dig syns hemmets himmel, genom halsen.' },
       ],
@@ -330,7 +330,7 @@ export const sv = {
     geoUnitLength: 'r₀',
     perspectiveTitle: 'Spänningen i perspektiv',
     perspective: (tau: string, ratio: string, r0: string) =>
-      `Morris och Thorne (1988, s. 404) skriver att spänningen i halsen för en halsradie på cirka 3 km har samma storleksordning, cirka 10³⁷ dyn/cm² (= 10³⁶ Pa), som trycket i centrum av de tyngsta neutronstjärnorna. Med r₀ = ${r0} är spänningen i ditt maskhål τ₀ = ${tau}, alltså ${ratio} gånger det värdet.`,
+      `Morris och Thorne (1988, s. 404–405) skriver att spänningen i halsen för en halsradie på cirka 3 km har samma storleksordning, cirka 10³⁷ dyn/cm² (= 10³⁶ Pa), som trycket i centrum av de tyngsta neutronstjärnorna. Med r₀ = ${r0} är spänningen i ditt maskhål τ₀ = ${tau}, alltså ${ratio} gånger det värdet.`,
     equationsNoteGeo: 'Här är G = c = 1.',
     equationsNoteSi: 'I SI-läget skrivs c och G ut: tätheter multipliceras med c²/G och tryck med c⁴/G.',
     b3NoteTitle: 'Positiv energitäthet, men ändå exotisk',
@@ -663,6 +663,7 @@ export const sv = {
       'Pössel, M. (2005). The elevator, the rocket, and gravity: The equivalence principle. Einstein Online, 1. https://www.einstein-online.info/en/spotlight/equivalence_principle/',
       'Pössel, M. (2021). From light clocks to time dilation. Einstein Online, 13. https://www.einstein-online.info/en/spotlight/light-clocks-time-dilation/',
       'Schwarzschild, K. (1999). On the gravitational field of a mass point according to Einstein’s theory (S. Antoci & A. Loinger, övers.). arXiv. https://arxiv.org/abs/physics/9905030 (originalarbete publicerat 1916)',
+      'Ultimate tensile strength. (u.å.). I Wikipedia. Hämtad 7 december 2026, från https://en.wikipedia.org/wiki/Ultimate_tensile_strength',
       'Visser, M. (1995). Lorentzian wormholes: From Einstein to Hawking. AIP Press.',
     ],
     toolsTitle: 'Verktyg',
