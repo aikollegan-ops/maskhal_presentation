@@ -10,6 +10,8 @@ import { createExoticSection } from './sections/exotic';
 import { createFormSection } from './sections/form';
 import { createHero } from './sections/hero';
 import { createSeeSection } from './sections/see';
+import { createSurviveSection } from './sections/overlever';
+import { createTripSection } from './sections/resan';
 import { CHAPTER_ORDER, createUpcoming, type SectionId } from './sections/shared';
 import type { Store } from './state';
 
@@ -168,8 +170,8 @@ export function buildApp(root: HTMLElement, store: Store): void {
     form: createFormSection(store),
     banor: createPathsSection(store),
     se: createSeeSection(store),
-    resan: createUpcoming('resan'),
-    overlever: createUpcoming('overlever'),
+    resan: createTripSection(store),
+    overlever: createSurviveSection(store),
     flyg: createUpcoming('flyg'),
     om: createUpcoming('om'),
   };

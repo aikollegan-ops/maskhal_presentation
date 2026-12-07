@@ -25,14 +25,32 @@ export interface PlotMarker {
   readonly label: string;
 }
 
+export interface PlotHLine {
+  readonly y: number;
+  readonly label: string;
+  readonly color?: string;
+}
+
 export interface PlotSpec {
   readonly series: readonly PlotSeries[];
   readonly xLabel: string;
   readonly yLabel: string;
   readonly xRange: readonly [number, number];
+  /** Linear range, or for a log axis the range of the values themselves (not their logarithms). */
   readonly yRange?: readonly [number, number];
+  /** Logarithmic y axis: values ≤ 0 are left out (gaps). */
+  readonly yLog?: boolean;
+  /** Lowest decade shown on a log axis, below the data (default: data minimum). */
+  readonly yLogFloor?: number;
   readonly shades?: readonly PlotShade[];
   readonly markers?: readonly PlotMarker[];
+  readonly hlines?: readonly PlotHLine[];
+}
+
+/** Tick label for a decade 10^k on a log axis: plain for small exponents, else "10ᵏ". */
+export function decadeLabel(k: number): string {
+  if (k >= -2 && k <= 3) return tickLabel(Math.pow(10, k), k < 0 ? Math.pow(10, k) : 1);
+  return `10${superscript(k)}`;
 }
 
 /** "Nice" tick positions (steps of 1, 2 or 5 · 10^k) covering [min, max]. */
@@ -94,6 +112,7 @@ export class Plot {
   private readonly tip = document.createElement('div');
   private spec: PlotSpec | null = null;
   private hoverX: number | null = null;
+  private cursorX: number | null = null;
   private layout = { left: 0, top: 0, width: 0, height: 0, x0: 0, x1: 1, y0: 0, y1: 1, scale: 1 };
 
   constructor(
@@ -130,6 +149,13 @@ export class Plot {
       li.append(sw, document.createTextNode(s.label));
       this.legend.append(li);
     }
+    this.draw();
+  }
+
+  /** A vertical line that follows something moving (e.g. the traveler); null hides it. */
+  setCursor(x: number | null): void {
+    if (x === this.cursorX) return;
+    this.cursorX = x;
     this.draw();
   }
 
@@ -176,8 +202,23 @@ export class Plot {
     ctx.clearRect(0, 0, cssW, cssH);
 
     const [x0, x1] = spec.xRange;
-    const [yLo, yHi] = spec.yRange ?? dataRange(spec.series, x0, x1);
-    const exp = axisExponent(Math.max(Math.abs(yLo), Math.abs(yHi)));
+    const log = spec.yLog === true;
+    const ty = (y: number): number => (log ? (y > 0 ? Math.log10(y) : NaN) : y);
+    const series: PlotSeries[] = log
+      ? spec.series.map((s) => ({ ...s, y: Array.from(s.y as ArrayLike<number>, ty) }))
+      : [...spec.series];
+    let [yLo, yHi] = spec.yRange ? [ty(spec.yRange[0]), ty(spec.yRange[1])] : dataRange(series, x0, x1);
+    if (log) {
+      for (const hl of spec.hlines ?? []) {
+        yLo = Math.min(yLo, ty(hl.y) - 0.5);
+        yHi = Math.max(yHi, ty(hl.y) + 0.5);
+      }
+      if (spec.yLogFloor !== undefined) yLo = Math.min(yLo, Math.log10(spec.yLogFloor));
+      yLo = Math.floor(yLo);
+      yHi = Math.ceil(yHi);
+      if (yHi - yLo < 2) yHi = yLo + 2;
+    }
+    const exp = log ? 0 : axisExponent(Math.max(Math.abs(yLo), Math.abs(yHi)));
     const scale = Math.pow(10, -exp);
     const sy0 = yLo * scale;
     const sy1 = yHi * scale;
@@ -211,7 +252,13 @@ export class Plot {
 
     // Grid and ticks
     const xt = niceTicks(x0, x1, Math.max(3, Math.floor(w / 90)));
-    const yt = niceTicks(sy0, sy1, Math.max(3, Math.floor(h / 55)));
+    let yt = niceTicks(sy0, sy1, Math.max(3, Math.floor(h / 55)));
+    if (log) {
+      const span = sy1 - sy0;
+      const every = Math.max(1, Math.ceil(span / Math.max(3, Math.floor(h / 40))));
+      yt = [];
+      for (let k = Math.ceil(sy0); k <= sy1; k += every) yt.push(k);
+    }
     const xStep = xt.length > 1 ? (xt[1] ?? 0) - (xt[0] ?? 0) : 1;
     const yStep = yt.length > 1 ? (yt[1] ?? 0) - (yt[0] ?? 0) : 1;
     ctx.lineWidth = 1;
@@ -231,12 +278,30 @@ export class Plot {
     ctx.textBaseline = 'middle';
     for (const t of yt) {
       const py = Math.round(Y(t)) + 0.5;
-      ctx.strokeStyle = Math.abs(t) < yStep * 1e-6 ? AXIS : GRID;
+      ctx.strokeStyle = !log && Math.abs(t) < yStep * 1e-6 ? AXIS : GRID;
       ctx.beginPath();
       ctx.moveTo(left, py);
       ctx.lineTo(left + w, py);
       ctx.stroke();
-      ctx.fillText(tickLabel(t, yStep), left - 8, py);
+      ctx.fillText(log ? decadeLabel(t) : tickLabel(t, yStep), left - 8, py);
+    }
+
+    // Horizontal reference lines
+    for (const hl of spec.hlines ?? []) {
+      const yv = ty(hl.y) * scale;
+      if (!(yv >= sy0 && yv <= sy1)) continue;
+      const py = Math.round(Y(yv)) + 0.5;
+      ctx.strokeStyle = hl.color ?? 'rgba(227, 196, 143, 0.8)';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(left, py);
+      ctx.lineTo(left + w, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = hl.color ?? '#e3c48f';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(hl.label, left + w - 4, py - 3);
     }
 
     // Frame
@@ -269,7 +334,7 @@ export class Plot {
     ctx.beginPath();
     ctx.rect(left, top, w, h);
     ctx.clip();
-    for (const s of spec.series) {
+    for (const s of series) {
       ctx.strokeStyle = s.color;
       ctx.lineWidth = s.width ?? 1.6;
       ctx.setLineDash([...(s.dash ?? [])]);
@@ -292,6 +357,18 @@ export class Plot {
     }
     ctx.restore();
     ctx.setLineDash([]);
+
+    // Cursor
+    if (this.cursorX !== null && this.cursorX >= x0 && this.cursorX <= x1) {
+      const px = Math.round(X(this.cursorX)) + 0.5;
+      ctx.strokeStyle = 'rgba(227, 196, 143, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, top);
+      ctx.lineTo(px, top + h);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
 
     // Hover line
     if (this.hoverX !== null) {

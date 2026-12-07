@@ -1,7 +1,7 @@
 // Brief §5.1 test 8, plus Swedish number formatting.
 import { describe, expect, it } from 'vitest';
 import { BODY_LENGTH, C, G, PRESETS, R0, bodyTidalToSI, makeWormhole, pressureToSI, tension } from '../../src/physics';
-import { formatNumber, formatWithUnit } from '../../src/ui/format';
+import { formatDuration, formatNumber, formatWithUnit } from '../../src/ui/format';
 
 describe('SI units', () => {
   const ref = C ** 4 / (8 * Math.PI * G * 1000 ** 2);
@@ -35,5 +35,16 @@ describe('Swedish number formatting', () => {
   });
   it('unit with non-breaking space', () => {
     expect(formatWithUnit(4.815e36, 'Pa')).toBe('4,8 · 10³⁶ Pa');
+  });
+});
+
+describe('formatDuration', () => {
+  it('picks s, min, h, dagar or år', () => {
+    expect(formatDuration(0.00667)).toBe('0,00667 s');
+    expect(formatDuration(90)).toBe('1,5 min');
+    expect(formatDuration(7200)).toBe('2 h');
+    expect(formatDuration(86_400)).toBe('1 dag');
+    expect(formatDuration(3 * 86_400)).toBe('3 dagar');
+    expect(formatDuration(2 * 365.25 * 86_400)).toBe('2 år');
   });
 });

@@ -49,3 +49,23 @@ export function formatFixed(x: number, decimals: number): string {
 export function formatLengthMeters(m: number): string {
   return m < 1000 ? formatWithUnit(m, 'm', 3) : formatWithUnit(m / 1000, 'km', 3);
 }
+
+const MINUTE = 60;
+const HOUR = 3600;
+const DAY = 86_400;
+/** Julian year (365,25 days). */
+export const YEAR = 365.25 * DAY;
+
+/** A duration in seconds, written in s, min, h, dagar or år, whichever reads best. */
+export function formatDuration(seconds: number, digits = 3): string {
+  if (!Number.isFinite(seconds)) return formatNumber(seconds);
+  const s = Math.abs(seconds);
+  if (s < MINUTE) return formatWithUnit(seconds, 's', digits);
+  if (s < HOUR) return formatWithUnit(seconds / MINUTE, 'min', digits);
+  if (s < DAY) return formatWithUnit(seconds / HOUR, 'h', digits);
+  if (s < YEAR) {
+    const d = seconds / DAY;
+    return formatWithUnit(d, Number(d.toPrecision(digits)) === 1 ? 'dag' : 'dagar', digits);
+  }
+  return formatWithUnit(seconds / YEAR, 'år', digits);
+}
