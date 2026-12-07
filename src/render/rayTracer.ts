@@ -10,7 +10,18 @@
  */
 import type { GpuRayTable } from './rayTableClient';
 import { FULLSCREEN_VERT, SKY_FRAG, TRACE_FRAG } from './skyShaders';
-import { skyMatrix, viewMatrix, type Mat3 } from './cameraMath';
+import { mul3, skyMatrix, viewMatrix, type Mat3 } from './cameraMath';
+
+/** x → −x: a camera on Sida B facing the throat (see draw()). */
+const MIRROR_X: Mat3 = Float32Array.of(-1, 0, 0, 0, 1, 0, 0, 0, 1);
+
+/** Motion and table blending for the first-person flight (brief §1.10 point 7). */
+export interface FlightLook {
+  /** Speed v as a fraction of c (aberration); 0 switches it off. */
+  readonly v: number;
+  /** Apply the Doppler factor D to the colours. */
+  readonly doppler: boolean;
+}
 
 export interface RayViewOptions {
   /** Field of view across the shorter side of the canvas (radians). */
@@ -72,6 +83,7 @@ interface GlState {
   readonly skyA: WebGLTexture;
   readonly skyB: WebGLTexture;
   readonly table: WebGLTexture;
+  readonly table2: WebGLTexture;
   readonly u: Record<string, WebGLUniformLocation | null>;
 }
 
@@ -81,6 +93,10 @@ export class RayTracerView {
   private st: GlState | null = null;
   private table: GpuRayTable | null = null;
   private tableUploaded = false;
+  private table2: GpuRayTable | null = null;
+  private uploaded: [GpuRayTable | null, GpuRayTable | null] = [null, null];
+  private mix = 0;
+  private flight: FlightLook | null = null;
   private yaw = 0;
   private pitch = 0;
   private skyTheta = 0;
@@ -109,6 +125,7 @@ export class RayTracerView {
       this.lost = true;
       this.st = null;
       this.tableUploaded = false;
+      this.uploaded = [null, null];
     });
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false;
@@ -144,21 +161,31 @@ export class RayTracerView {
       console.info(`[ray] skies ${size}² generated in ${(performance.now() - t0).toFixed(0)} ms`);
     }
 
-    const table = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, table);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const makeTableTex = (): WebGLTexture => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    };
+    const table = makeTableTex();
+    const table2 = makeTableTex();
 
-    const names = ['uTable', 'uSkyA', 'uSkyB', 'uSegA', 'uSegB', 'uSegCount', 'uView', 'uSkyRot', 'uTanHalf', 'uGrid', 'uShift', 'uFade'];
+    const names = [
+      'uTable', 'uTable2', 'uSkyA', 'uSkyB', 'uSegA', 'uSegB', 'uSegCount', 'uSegA2', 'uSegB2', 'uSegCount2',
+      'uMix', 'uFlip1', 'uFlip2', 'uView', 'uSkyRot', 'uTanHalf', 'uGrid', 'uShift', 'uFade', 'uVel', 'uMove', 'uDoppler',
+    ];
     const u: Record<string, WebGLUniformLocation | null> = {};
     for (const n of names) u[n] = gl.getUniformLocation(trace, n);
     gl.useProgram(trace);
     gl.uniform1i(u.uTable ?? null, 0);
     gl.uniform1i(u.uSkyA ?? null, 1);
     gl.uniform1i(u.uSkyB ?? null, 2);
-    this.st = { gl, trace, vao, skyA, skyB, table, u };
+    gl.uniform1i(u.uTable2 ?? null, 3);
+    this.st = { gl, trace, vao, skyA, skyB, table, table2, u };
+    this.uploaded = [null, null];
     if (this.table) this.uploadTable();
   }
 
@@ -194,10 +221,9 @@ export class RayTracerView {
     return tex;
   }
 
-  private uploadTable(): void {
+  private uploadSlot(slot: 0 | 1, t: GpuRayTable): void {
     const st = this.st;
-    const t = this.table;
-    if (!st || !t) return;
+    if (!st || this.uploaded[slot] === t) return;
     const { gl } = st;
     const rows = Math.ceil(t.plan.n / TABLE_WIDTH);
     const data = new Float32Array(rows * TABLE_WIDTH * 2);
@@ -206,24 +232,50 @@ export class RayTracerView {
       data[2 * i] = s === 0 ? 0 : (t.psi[i] as number);
       data[2 * i + 1] = s;
     }
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, st.table);
+    gl.activeTexture(slot === 0 ? gl.TEXTURE0 : gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, slot === 0 ? st.table : st.table2);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, TABLE_WIDTH, rows, 0, gl.RG, gl.FLOAT, data);
     const segA = new Float32Array(12);
     const segB = new Float32Array(12);
-    t.plan.segments.forEach((s, k) => {
-      segA.set([s.a0, s.a1, s.i0, s.count], 4 * k);
-      segB.set([s.mode === 'none' ? 0 : s.mode === 'left' ? 1 : 2, s.trapped ? 1 : 0, s.dMin, s.d1], 4 * k);
+    t.plan.segments.forEach((sg, k) => {
+      segA.set([sg.a0, sg.a1, sg.i0, sg.count], 4 * k);
+      segB.set([sg.mode === 'none' ? 0 : sg.mode === 'left' ? 1 : 2, sg.trapped ? 1 : 0, sg.dMin, sg.d1], 4 * k);
     });
     gl.useProgram(st.trace);
-    gl.uniform4fv(st.u.uSegA ?? null, segA);
-    gl.uniform4fv(st.u.uSegB ?? null, segB);
-    gl.uniform1i(st.u.uSegCount ?? null, t.plan.segments.length);
+    const sfx = slot === 0 ? '' : '2';
+    gl.uniform4fv(st.u[`uSegA${sfx}`] ?? null, segA);
+    gl.uniform4fv(st.u[`uSegB${sfx}`] ?? null, segB);
+    gl.uniform1i(st.u[`uSegCount${sfx}`] ?? null, t.plan.segments.length);
+    this.uploaded[slot] = t;
+  }
+
+  private uploadTable(): void {
+    if (!this.st || !this.table) return;
+    this.uploadSlot(0, this.table);
+    if (this.table2 && this.mix > 0) this.uploadSlot(1, this.table2);
     this.tableUploaded = true;
   }
 
   setTable(t: GpuRayTable): void {
     this.table = t;
+    this.table2 = null;
+    this.mix = 0;
+    this.flight = null;
+    this.uploadTable();
+    this.dirty = true;
+  }
+
+  /**
+   * First-person flight: show the blend of two static-observer tables (weight `mix` on the second)
+   * with aberration and Doppler for a traveler moving towards decreasing l. In this mode yaw = pitch = 0
+   * looks along the direction of motion, and the view frame is the traveler's own (continuous through
+   * the throat); each table's world frame (+Z = outward on its own side) is reached by flipping z on Sida B.
+   */
+  setFlight(t1: GpuRayTable, t2: GpuRayTable, mix: number, look: FlightLook): void {
+    this.table = t1;
+    this.table2 = t2;
+    this.mix = Math.min(1, Math.max(0, mix));
+    this.flight = look;
     this.uploadTable();
     this.dirty = true;
   }
@@ -345,11 +397,26 @@ export class RayTracerView {
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, st.skyA);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, st.skyB);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, st.table2);
     const t = Math.tan(this.opts.fov / 2);
     const tx = w >= h ? (t * w) / h : t;
     const ty = w >= h ? t : (t * h) / w;
     gl.uniform2f(u.uTanHalf ?? null, tx, ty);
-    gl.uniformMatrix3fv(u.uView ?? null, false, viewMatrix(this.yaw, this.pitch));
+    const fl = this.flight;
+    const t2 = this.table2;
+    // A static camera on Sida B facing the throat: the frame (x, y, z) with z outward on Sida B has
+    // the opposite handedness to the traveler's frame carried through the throat, so mirror x
+    // to show the view a real camera there would see (not its mirror image).
+    let view = viewMatrix(this.yaw, this.pitch);
+    if (!fl && this.table.plan.cameraSide < 0) view = mul3(MIRROR_X, view);
+    gl.uniformMatrix3fv(u.uView ?? null, false, view);
+    gl.uniform1f(u.uMix ?? null, fl && t2 ? this.mix : 0);
+    gl.uniform3f(u.uFlip1 ?? null, 1, 1, fl ? this.table.plan.cameraSide : 1);
+    gl.uniform3f(u.uFlip2 ?? null, 1, 1, fl && t2 ? t2.plan.cameraSide : 1);
+    gl.uniform1f(u.uVel ?? null, fl ? fl.v : 0);
+    gl.uniform3f(u.uMove ?? null, 0, 0, -1);
+    gl.uniform1i(u.uDoppler ?? null, fl?.doppler ? 1 : 0);
     gl.uniformMatrix3fv(u.uSkyRot ?? null, false, skyMatrix(this.skyTheta, this.skyTilt) as Mat3);
     gl.uniform1i(u.uGrid ?? null, this.grid ? 1 : 0);
     gl.uniform1f(u.uShift ?? null, this.shift);

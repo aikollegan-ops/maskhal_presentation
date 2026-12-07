@@ -60,3 +60,7 @@ Hard rules (details in the brief):
 - Table: `planRayTable` + `traceRaySamples` / `buildRayTable` in `src/physics/rayTable.ts`; in the UI use `RayTableChannel` (`src/render/rayTableClient.ts`, worker pool), then `RayTracerView.setTable` (`src/render/rayTracer.ts`). Shader math is mirrored in `src/render/cpuRender.ts` (tests, build-time fallback via `scripts/fallbackPlugin.ts`); keep them in sync.
 - Frame: +Z = camera's angular position, throat at −Z; α from −Z; sky dir = cos ψ ẑ + sin ψ ê_⊥. Orbit = `setSky` (no new table). M6 adds aberration/Doppler per pixel before the lookup.
 - Headless Chromium uses SwiftShader: frame rate and first-frame time there say nothing about real GPUs.
+
+**Flight (M6)**
+- `src/physics/flight.ts` (aberration, Doppler, stations); `FlightTables` (`src/render/flightTables.ts`) + `RayTracerView.setFlight`. Traveler frame: motion along −z; a table whose camera is on Sida B is reached by flipping z (parity). Static camera on Sida B is mirrored in x (`MIRROR_X`). `traceCpuFlightPixel` in `cpuRender.ts` mirrors the flight shader for tests.
+- Colour shift = black-body model (B(λ, D T)/B(λ, T) per channel) in `skyShaders.ts`. Skies are natural on both sides (Edvin's choice, replaces the brief's colour coding).

@@ -3,7 +3,7 @@
  * for the static fallback image (brief §7: no WebGL2) and in tests. It follows the fragment
  * shader step by step: viewing direction → α → table lookup (side, ψ) → sky direction.
  */
-import { lookupRay, type RayTable } from '../physics';
+import { aberrationCos, dopplerFactor, lookupRay, type RayTable } from '../physics';
 import { alphaOfDirection, apply3, skyDirectionWorld, skyMatrix, viewMatrix } from './cameraMath';
 
 export interface CpuView {
@@ -15,6 +15,8 @@ export interface CpuView {
   readonly pitch: number;
   readonly skyTheta: number;
   readonly skyTilt: number;
+  /** Side of the static camera (default +1). On Sida B the shader mirrors x (see RayTracerView.draw). */
+  readonly cameraSide?: 1 | -1;
 }
 
 type Vec3 = [number, number, number];
@@ -33,10 +35,48 @@ export function traceCpuPixel(
   const uy = 1 - ((py + 0.5) / v.height) * 2;
   const dc: Vec3 = [ux * tx, uy * ty, -1];
   const n = Math.hypot(...dc);
-  const d = apply3(viewMatrix(v.yaw, v.pitch), [dc[0] / n, dc[1] / n, dc[2] / n]);
+  const d0 = apply3(viewMatrix(v.yaw, v.pitch), [dc[0] / n, dc[1] / n, dc[2] / n]);
+  const d: Vec3 = (v.cameraSide ?? 1) < 0 ? [-d0[0], d0[1], d0[2]] : d0;
   const { side, psi } = lookupRay(table, alphaOfDirection(d));
   const sky = skyDirectionWorld(d, side === 0 ? 0 : psi);
   return { side, dir: apply3(skyMatrix(v.skyTheta, v.skyTilt), sky) };
+}
+
+/**
+ * The flight shader's per-pixel work for one table: traveler's frame (yaw = pitch = 0 looks along the
+ * motion, towards decreasing l) → aberration with speed v → the table's world frame (z flipped on
+ * Sida B) → lookup. Returns the sky direction, side and Doppler factor D.
+ */
+export function traceCpuFlightPixel(
+  table: Pick<RayTable, 'segments' | 'psi' | 'side' | 'cameraSide'>,
+  v: Omit<CpuView, 'cameraSide'>,
+  speed: number,
+  px: number,
+  py: number,
+): { side: number; dir: Vec3; D: number } {
+  const t = Math.tan(v.fov / 2);
+  const tx = v.width >= v.height ? (t * v.width) / v.height : t;
+  const ty = v.width >= v.height ? t : (t * v.height) / v.width;
+  const ux = ((px + 0.5) / v.width) * 2 - 1;
+  const uy = 1 - ((py + 0.5) / v.height) * 2;
+  const dc: Vec3 = [ux * tx, uy * ty, -1];
+  const n = Math.hypot(...dc);
+  let d = apply3(viewMatrix(v.yaw, v.pitch), [dc[0] / n, dc[1] / n, dc[2] / n]);
+  let D = 1;
+  if (speed > 0) {
+    // Motion along −z in the traveler's frame.
+    const cp = -d[2];
+    const cs = aberrationCos(cp, speed);
+    const perp: Vec3 = [d[0], d[1], 0];
+    const pl = Math.hypot(perp[0], perp[1]);
+    const sn = Math.sqrt(Math.max(0, 1 - cs * cs));
+    d = pl > 1e-12 ? [(sn * perp[0]) / pl, (sn * perp[1]) / pl, -cs] : [0, 0, -cs];
+    D = dopplerFactor(cp, speed);
+  }
+  const dw: Vec3 = [d[0], d[1], d[2] * table.cameraSide];
+  const { side, psi } = lookupRay(table, alphaOfDirection(dw));
+  const sky = skyDirectionWorld(dw, side === 0 ? 0 : psi);
+  return { side, dir: apply3(skyMatrix(v.skyTheta, v.skyTilt), sky), D };
 }
 
 const STEP = Math.PI / 12;
