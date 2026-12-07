@@ -17,6 +17,8 @@ export interface SliderDef {
   readonly get: () => number;
   readonly set: (v: number) => void;
   readonly show?: (v: number) => string;
+  /** Plain-language explanation shown under the slider. */
+  readonly hint?: string;
 }
 
 let uid = 0;
@@ -49,6 +51,12 @@ export function makeSlider(def: SliderDef): { el: HTMLElement; sync: () => void 
   head.className = 'slider__head';
   head.append(label, out);
   el.append(head, input);
+  if (def.hint) {
+    const hint = document.createElement('p');
+    hint.className = 'slider__hint';
+    hint.textContent = def.hint;
+    el.append(hint);
+  }
   sync();
   return { el, sync };
 }
@@ -61,7 +69,7 @@ function shapeSliders(store: Store, shape: ShapeParams): SliderDef[] {
       const r = PARAM_RANGES.B1.gamma;
       return [
         {
-          label: sv.controls.shapeParams.gamma, min: r.min, max: r.max, step: 0.01, decimals: 2,
+          label: sv.controls.shapeParams.gamma, hint: sv.controls.hints.gamma, min: r.min, max: r.max, step: 0.01, decimals: 2,
           get: () => { const s = p(); return s.family === 'B1' ? s.gamma : r.default; },
           set: (v) => store.set({ params: withShape({ family: 'B1', gamma: v }) }),
         },
@@ -72,12 +80,12 @@ function shapeSliders(store: Store, shape: ShapeParams): SliderDef[] {
       const rg = PARAM_RANGES.B2.gamma;
       return [
         {
-          label: sv.controls.shapeParams.M, min: rm.min, max: rm.max, step: 0.005, decimals: 3,
+          label: sv.controls.shapeParams.M, hint: sv.controls.hints.M, min: rm.min, max: rm.max, step: 0.005, decimals: 3,
           get: () => { const s = p(); return s.family === 'B2' ? s.M : rm.default; },
           set: (v) => { const s = p(); store.set({ params: withShape({ family: 'B2', M: v, gamma: s.family === 'B2' ? s.gamma : rg.default }) }); },
         },
         {
-          label: sv.controls.shapeParams.gamma, min: rg.min, max: rg.max, step: 0.01, decimals: 2,
+          label: sv.controls.shapeParams.gamma, hint: sv.controls.hints.gamma, min: rg.min, max: rg.max, step: 0.01, decimals: 2,
           get: () => { const s = p(); return s.family === 'B2' ? s.gamma : rg.default; },
           set: (v) => { const s = p(); store.set({ params: withShape({ family: 'B2', M: s.family === 'B2' ? s.M : rm.default, gamma: v }) }); },
         },
@@ -87,7 +95,7 @@ function shapeSliders(store: Store, shape: ShapeParams): SliderDef[] {
       const r = PARAM_RANGES.B3.a;
       return [
         {
-          label: sv.controls.shapeParams.a, min: r.min, max: r.max, step: 0.01, decimals: 2,
+          label: sv.controls.shapeParams.a, hint: sv.controls.hints.a, min: r.min, max: r.max, step: 0.01, decimals: 2,
           get: () => { const s = p(); return s.family === 'B3' ? s.a : r.default; },
           set: (v) => store.set({ params: withShape({ family: 'B3', a: v }) }),
         },
@@ -112,23 +120,31 @@ export function createControls(store: Store, host: HTMLElement, name: string): v
   presetBox.className = 'ctl__group';
   presetBox.innerHTML = `<p class="ctl__title">${sv.controls.presets}</p>`;
   const presetRow = document.createElement('div');
-  presetRow.className = 'chips';
+  presetRow.className = 'presets';
   const presetButtons = new Map<PresetId, HTMLButtonElement>();
-  for (const id of Object.keys(PRESETS) as PresetId[]) {
+  const ORDER: readonly PresetId[] = ['mtWithMass', 'ellis', 'positiveThroatDensity', 'invalidNoFlareOut'];
+  const card = (title: string, desc: string, onClick: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'chip';
-    b.textContent = sv.controls.presetNames[id];
-    b.addEventListener('click', () => store.set({ params: PRESETS[id] }));
-    presetButtons.set(id, b);
+    b.className = 'preset';
+    b.innerHTML = `<span class="preset__name">${title}</span><span class="preset__desc">${desc}</span>`;
+    b.addEventListener('click', onClick);
     presetRow.append(b);
+    return b;
+  };
+  for (const id of ORDER) {
+    presetButtons.set(id, card(sv.controls.presetNames[id], sv.controls.presetDesc[id], () => store.set({ params: PRESETS[id] })));
   }
+  const schwButton = name === 'bygg'
+    ? card(sv.controls.schwarzschild, sv.controls.schwarzschildDesc, () => store.set({ schwarzschild: true }))
+    : null;
+  schwButton?.classList.add('preset--no');
   presetBox.append(presetRow);
 
   // Family
   const familyBox = document.createElement('fieldset');
   familyBox.className = 'ctl__group';
-  familyBox.innerHTML = `<legend class="ctl__title">${sv.controls.family}</legend>`;
+  familyBox.innerHTML = `<legend class="ctl__title">${sv.controls.family}</legend><p class="ctl__hint">${sv.controls.hints.family}</p>`;
   const familyRow = document.createElement('div');
   familyRow.className = 'seg seg--stack';
   const radios = new Map<string, HTMLInputElement>();
@@ -157,16 +173,16 @@ export function createControls(store: Store, host: HTMLElement, name: string): v
   // Redshift
   const phiBox = document.createElement('fieldset');
   phiBox.className = 'ctl__group';
-  phiBox.innerHTML = `<legend class="ctl__title">${sv.controls.redshift}</legend><div class="ctl__eq">${tex(PHI_TEX)}</div>`;
+  phiBox.innerHTML = `<legend class="ctl__title">${sv.controls.redshift}</legend><p class="ctl__hint">${sv.controls.hints.redshift}</p><div class="ctl__eq">${tex(PHI_TEX)}</div>`;
   const phiSliders = document.createElement('div');
   phiSliders.className = 'sliders';
   phiBox.append(phiSliders);
   const rr = PARAM_RANGES.redshift;
   const setPhi = (A: number, n: number): void => store.set({ params: { ...store.state.params, redshift: { A, n } } });
   const phiDefs: SliderDef[] = [
-    { label: sv.controls.redshiftParams.A, min: rr.A.min, max: rr.A.max, step: 0.01, decimals: 2,
+    { label: sv.controls.redshiftParams.A, hint: sv.controls.hints.A, min: rr.A.min, max: rr.A.max, step: 0.01, decimals: 2,
       get: () => store.state.params.redshift.A, set: (v) => setPhi(v, store.state.params.redshift.n) },
-    { label: sv.controls.redshiftParams.n, min: rr.n.min, max: rr.n.max, step: 0.01, decimals: 2,
+    { label: sv.controls.redshiftParams.n, hint: sv.controls.hints.n, min: rr.n.min, max: rr.n.max, step: 0.01, decimals: 2,
       get: () => store.state.params.redshift.n, set: (v) => setPhi(store.state.params.redshift.A, v) },
   ];
   const phiCtl = phiDefs.map(makeSlider);
@@ -196,14 +212,18 @@ export function createControls(store: Store, host: HTMLElement, name: string): v
   const lo = Math.log10(R0_SI_MIN);
   const hi = Math.log10(R0_SI_MAX);
   const r0Ctl = makeSlider({
-    label: sv.controls.r0, min: lo, max: hi, step: 0.01, decimals: 2,
+    label: sv.controls.r0, hint: sv.controls.hints.r0, min: lo, max: hi, step: 0.01, decimals: 2,
     get: () => Math.log10(store.state.r0SI),
     set: (v) => store.set({ r0SI: Math.pow(10, v) }),
     show: (v) => formatLengthMeters(Math.pow(10, v)),
   });
   unitBox.append(unitRow, unitHint, r0Ctl.el);
 
-  host.append(presetBox, familyBox, phiBox, unitBox);
+  const more = document.createElement('details');
+  more.className = 'ctl__more';
+  more.innerHTML = `<summary>${sv.controls.more}</summary><p class="ctl__hint">${sv.controls.moreHint}</p>`;
+  more.append(familyBox, phiBox, unitBox);
+  host.append(presetBox, more);
 
   let builtFamily = '';
   let shapeCtl: { el: HTMLElement; sync: () => void }[] = [];
@@ -221,7 +241,9 @@ export function createControls(store: Store, host: HTMLElement, name: string): v
     r0Ctl.sync();
     for (const [k, r] of radios) r.checked = k === f;
     for (const [k, r] of unitRadios) r.checked = k === unit;
-    for (const [id, b] of presetButtons) b.setAttribute('aria-pressed', String(sameParams(params, PRESETS[id])));
+    const schw = store.state.schwarzschild;
+    for (const [id, b] of presetButtons) b.setAttribute('aria-pressed', String(!schw && sameParams(params, PRESETS[id])));
+    schwButton?.setAttribute('aria-pressed', String(schw));
     unitHint.textContent = unit === 'geo' ? sv.controls.unitHintGeo : sv.controls.unitHintSi;
   };
   sync();

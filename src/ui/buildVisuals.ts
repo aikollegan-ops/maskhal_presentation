@@ -32,7 +32,7 @@ function fitCanvas(c: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: nu
   return { ctx, w, h };
 }
 
-function drawClocks(c: HTMLCanvasElement, rates: readonly number[], phases: readonly number[]): void {
+export function drawClocks(c: HTMLCanvasElement, rates: readonly number[], phases: readonly number[]): void {
   const fit = fitCanvas(c);
   if (!fit) return;
   const { ctx, w, h } = fit;
@@ -157,5 +157,54 @@ export function createBuildVisuals(store: Store): HTMLElement {
       raf = 0;
     }
   }).observe(card);
+  return card;
+}
+
+/** Schwarzschild in Morris–Thorne form: b = r₀, e^Φ = √(1 − r₀/r). The throat clock stands still (horizon). */
+export function createSchwarzschildCard(store: Store): HTMLElement {
+  const t = sv.build.schw;
+  const card = document.createElement('div');
+  card.className = 'card schw reveal';
+  card.hidden = true;
+  const mark = (k: string): string => (k === 'ok' ? '✓' : '✕');
+  card.innerHTML = `
+    <h3 class="card__title">${sv.controls.schwarzschild}</h3>
+    <p class="schw__badge">${t.badge}</p>
+    <div class="build-vis__grid">
+      <div>${t.text.map((p) => `<p>${p}</p>`).join('')}</div>
+      <figure class="figure">
+        <figcaption>${sv.build.clocksTitle}</figcaption>
+        <canvas class="build-vis__canvas build-vis__canvas--clocks" role="img" aria-label="${sv.build.clocksAria}"></canvas>
+      </figure>
+    </div>
+    <ul class="checks">${t.rows.map(([k, text]) => `<li class="check check--${k}"><span class="check__mark" aria-hidden="true">${mark(k ?? '')}</span><span class="check__text">${text ?? ''}</span></li>`).join('')}</ul>
+    <p class="note">${t.note}</p>`;
+  const canvas = card.querySelector<HTMLCanvasElement>('canvas');
+  if (!canvas) return card;
+  const rates = CLOCK_R.map((r) => (Number.isFinite(r) ? Math.sqrt(Math.max(0, 1 - R0 / r)) : 1));
+  const phases = rates.map(() => 0);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0;
+  let last = 0;
+  const frame = (now: number): void => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    rates.forEach((r, k) => { phases[k] = (phases[k] ?? 0) + (dt * r) / TURN; });
+    drawClocks(canvas, rates, phases);
+    raf = card.hidden ? 0 : requestAnimationFrame(frame);
+  };
+  const sync = (): void => {
+    card.hidden = !store.state.schwarzschild;
+    if (card.hidden) return;
+    if (reduced) {
+      rates.forEach((r, k) => { phases[k] = 0.7 * r; });
+      requestAnimationFrame(() => drawClocks(canvas, rates, phases));
+    } else if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  store.subscribe(sync);
+  sync();
   return card;
 }

@@ -38,6 +38,8 @@ export function fitEquations(root: HTMLElement): () => void {
     requestAnimationFrame(fit);
   };
   window.addEventListener('resize', schedule);
+  // Equations inside a closed <details> measure 0 wide; fit them when it opens.
+  root.addEventListener('toggle', schedule, true);
   new MutationObserver((records) => {
     if (records.some((r) => Array.from(r.addedNodes).some((n) => n instanceof HTMLElement && (n.classList.contains('katex') || n.querySelector('.katex'))))) schedule();
   }).observe(root, { childList: true, subtree: true });

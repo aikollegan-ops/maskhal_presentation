@@ -115,3 +115,11 @@ One short entry per milestone: date, what was built, decisions taken, known issu
 - Note for Edvin's report: it calls p in T_μν the radial pressure; in Morris & Thorne it is the lateral (sideways) pressure, the radial one is −τ.
 - Edvin liked the intro's moving figures and asked for more intuitive, visible explanations. Added: "Så ser ditt maskhål ut" in Bygg (`src/ui/buildVisuals.ts`): the exact embedding funnel out to r = 6 r₀ with a traveler, redrawn live from the sliders (funnel drawing moved from Resan to `src/ui/funnel.ts`), and four static clocks at r₀, 2 r₀, 4 r₀ and far away ticking at e^Φ(r). "Vågen i halsen" in Exotisk materia (`src/ui/exoticBalance.ts`): ρ₀c² and τ₀ on a beam balance (exact values; the tilt only shows which is larger, damped swing).
 - Intro 'Om mig' now shows an AI picture of Edvin in a spaceship cockpit (vidIQ, from a cropped photo of only him; the photo itself is not in the repo). The old sky picture is removed.
+
+## 2026-12-07 – Edvin feedback round 3
+- Intro picture replaced by a full-body sci-fi AI picture (vidIQ, from the crop of only Edvin).
+- Wording: Einstein–Rosen is "det första teoretiska maskhålet"; no wormhole has been observed.
+- Bygg simplified: preset cards with one-sentence descriptions; family, Φ and unit controls moved into "Finjustera själv"; every slider has a hint; checklist in plain words; plots and equations inside a closed details element.
+- Ellis wormhole explained (preset description, Lobo 2016). Default wormhole is now the Morris–Thorne preset with mass.
+- New Schwarzschild (Einstein–Rosen) preset in Bygg, marked not traversable: shows b = Rₛ, Φ = ½ ln(1 − r₀/r), stopped clock at the throat and the failed horizon check. Rest of the site keeps the last traversable wormhole (`state.schwarzschild` flag).
+- Gauge unit no longer uppercase ("g⊕" was read as G).

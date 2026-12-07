@@ -80,7 +80,7 @@ export function createIntroSection(store: Store): HTMLElement {
     </div>
     <div class="story">
       <div class="story__stage" aria-hidden="true">
-        ${steps.map((s, i) => (s.image && IMAGES[s.image] ? `<figure class="story__img" data-img="${i}"><img src="${IMAGES[s.image]}" alt="" style="object-position: ${s.image === 'edvin' ? '80% 35%' : '50% 50%'}" loading="lazy" decoding="async"><figcaption>${t.aiImage}</figcaption></figure>` : '')).join('')}
+        ${steps.map((s, i) => (s.image && IMAGES[s.image] ? `<figure class="story__img" data-img="${i}"><img src="${IMAGES[s.image]}" alt="" style="object-position: ${s.image === 'edvin' ? '66% 50%' : '50% 50%'}" loading="lazy" decoding="async"><figcaption>${t.aiImage}</figcaption></figure>` : '')).join('')}
         <canvas class="story__canvas"></canvas>
         <ol class="story__timeline">${YEARS.map((y) => `<li data-year="${y}">${y}</li>`).join('')}</ol>
       </div>
