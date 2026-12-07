@@ -55,7 +55,7 @@ export const sv = {
     },
     resan: {
       title: 'Resan',
-      lead: 'Morris och Thornes resenär färdas rakt genom maskhålet, från en station på Sida A till en station på Sida B, med konstant fart mätt av observatörer som står stilla. Raketen ger den kraft som behövs. Här räknas hennes egen acceleration, tidvattenkrafterna över kroppen och restiderna ut för just ditt maskhål.',
+      lead: 'En resenär färdas rakt genom maskhålet, från en station på Sida A till en station på Sida B, med konstant fart mätt av observatörer som står stilla. Raketen ger den kraft som behövs. Formlerna är Morris och Thornes, men de låter resenären starta och sluta i vila; här är farten densamma hela vägen. Här räknas resenärens egen acceleration, tidvattenkrafterna över kroppen och restiderna ut för just ditt maskhål.',
     },
     overlever: {
       title: 'Överlever du?',
@@ -63,8 +63,7 @@ export const sv = {
     },
     flyg: {
       title: 'Flyg igenom',
-      lead: 'Ett förstapersonsperspektiv från ena sidan till den andra, med aberration och dopplerförskjutning.',
-      milestone: 'M6',
+      lead: 'Sätt dig i resenärens plats. Flygningen går från stationen på Sida A, genom halsen, till stationen på Sida B, med den fart du valde i Resan. Bilden är exakt strålföljd, och resenärens egen fart förskjuter både riktningar och färger.',
     },
     om: {
       title: 'Om projektet',
@@ -335,7 +334,7 @@ export const sv = {
     gridNote:
       'Koordinatnätet byter ut himlarna mot latitud- och longitudlinjer var 15:e grad, blå på Sida A och guldfärgade på Sida B, så att förvrängningen syns tydligt.',
     shiftNote:
-      'Ljus som faller in från oändligheten till en observatör som står stilla ändrar frekvens med faktorn $e^{-\\Phi(l_c)}$, eftersom $\\Phi \\to 0$ långt bort. Faktorn är exakt. Färgerna flyttas som om varje färgkanal vore ett våglängdsband, och ljusstyrkan skalas med faktorn upphöjd till fyra. När $\\Phi \\equiv 0$ är faktorn 1 och ingenting ändras.',
+      'Ljus som faller in från oändligheten till en observatör som står stilla ändrar frekvens med faktorn $e^{-\\Phi(l_c)}$, eftersom $\\Phi \\to 0$ långt bort. Faktorn är exakt. För att visa den behandlas varje bildpunkt som ljus från en svartkropp: färgen ger en temperatur $T$, och förskjutet svartkroppsljus är åter svartkroppsljus, nu med temperaturen $T\\,e^{-\\Phi(l_c)}$. Det ger både ny färg och ny ljusstyrka. När $\\Phi \\equiv 0$ är faktorn 1 och ingenting ändras.',
     equationsTitle: 'Så räknas bilden ut',
     eqSteps: [
       'Ljusets geodet med de bevarade storheterna $E = 1$ och $L$. Kameran ger $L = r_c\\,e^{-\\Phi(r_c)}\\sin\\alpha$:',
@@ -453,6 +452,49 @@ export const sv = {
       'Sökningen prövar först farten v på ett logaritmiskt rutnät, sedan varje parameter i ditt maskhål (formfunktionens och rödförskjutningsfunktionens) på ett rutnät över reglagets intervall, bara giltiga maskhål, och väljer den minsta ändringen. Räcker inget av det räknas den minsta halsradien fram exakt. Varje förslag kontrolleras med samma beräkning som domen.',
     criteria:
       'Gränserna 1 g⊕ och 10 g⊕ gäller alla tre effekterna. Morris och Thorne (1988) kräver högst ungefär 1 g⊕ för både acceleration och tidvattenkrafter; gränsen 10 g⊕ för obekvämt men överlevbart är den här sidans val.',
+  },
+  flight: {
+    viewAria: 'Förstapersonsvy av flygningen genom maskhålet. Dra eller använd piltangenterna för att se dig omkring.',
+    preparing: (p: string) => `Räknar ljusstrålar längs vägen … ${p} %`,
+    noWebgl: 'Din webbläsare saknar WebGL2, så flygningen kan inte visas. Resans siffror finns i avsnittet Resan.',
+    play: 'Spela',
+    pause: 'Pausa',
+    restart: 'Från början',
+    timeline: 'Tidslinje',
+    playback: 'Uppspelning',
+    fullscreen: 'Helskärm',
+    exitFullscreen: 'Avsluta helskärm',
+    hint: 'Dra för att se dig omkring · mellanslag spelar och pausar',
+    forward: 'Titta framåt',
+    back: 'Titta bakåt',
+    hudTau: 'Egentid',
+    hudL: 'Läge l',
+    hudSide: 'Sida',
+    hudV: 'Fart',
+    hudAccel: 'Egen acc.',
+    hudRadial: 'Radiellt tidvatten',
+    hudLateral: 'Lateralt tidvatten',
+    hudShift: 'Frekvens rakt fram',
+    sideA: 'A',
+    sideB: 'B',
+    controls: 'Flygningen',
+    speed: 'Resenärens fart v (andel av c)',
+    effects: 'Aberration och dopplereffekt',
+    gravShift: 'Gravitationell rödförskjutning',
+    grid: 'Koordinatnät',
+    explainTitle: 'Så räknas bilden ut',
+    explain:
+      'Resenären rör sig med farten $v$ i förhållande till de observatörer som står stilla. För varje bildpunkt räknas först resenärens synriktning om till en stillastående observatörs synriktning på samma plats (aberration), och sedan slås riktningen upp i den exakta tabellen för ljusstrålar från den platsen. Färgerna flyttas med frekvensfaktorn $D\\,e^{-\\Phi}$: dopplerfaktorn $D$ från farten och $e^{-\\Phi}$ från gravitationen.',
+    tables: (n: string, d: string) =>
+      `Tabeller räknas för ${n} platser längs vägen, tätast vid halsen (${d} r₀ mellan de två närmaste). Mellan två platser blandas de två exakta bilderna: stjärnor som syns åt nästan samma håll i båda flyttas mjukt, resten tonas över.`,
+    colourNote:
+      'Färgerna räknas som i avsnittet Vad ser man?: varje bildpunkt behandlas som svartkroppsljus, och en frekvensfaktor $D$ gör temperaturen $D$ gånger högre. Stjärnornas verkliga ljus är nära svartkroppsljus, gasmolnens är det inte, så deras färger är ungefärliga. Vid hög fart blir ljuset framåt blåare och mycket starkare och ljuset bakåt rödare och svagare. Det starkaste ljuset trycks ihop för skärmen utan att färgtonen ändras.',
+    eqSteps: [
+      "Aberration: en stråle som resenären ser i vinkeln $\\theta'$ från färdriktningen kommer för den stillastående observatören från vinkeln $\\theta$:",
+      'Dopplerfaktorn:',
+      'Den totala frekvensfaktorn för ljus som kommer in från oändligheten:',
+    ],
+    eqNote: 'Här är $c = 1$. Resenärens bas är en lorentztransformation av de stillastående observatörernas bas med farten $v$ i radiell riktning (Morris och Thorne 1988, ekv. (42)).',
   },
   readMore: 'Läs mer i rapporten',
 } as const;

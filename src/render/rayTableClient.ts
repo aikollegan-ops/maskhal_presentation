@@ -54,10 +54,15 @@ class Pool {
     }
   }
 
-  run(params: WormholeParams, plan: RayTablePlan, key: string, done: (t: GpuRayTable) => void): void {
+  get size(): number {
+    this.ensure();
+    return this.workers.length;
+  }
+
+  run(params: WormholeParams, plan: RayTablePlan, key: string, done: (t: GpuRayTable) => void, blocksPerWorker = 8): void {
     this.ensure();
     const id = this.next++;
-    const blocks = this.workers.length * 8;
+    const blocks = this.workers.length * blocksPerWorker;
     const job: Job = {
       id, key, params, plan, done,
       psi: new Float32Array(plan.n), side: new Int8Array(plan.n), t0: performance.now(),
@@ -145,5 +150,57 @@ export class RayTableChannel {
       this.onTable(t);
       this.pump();
     });
+  }
+}
+
+/**
+ * Tables for a whole list of camera positions (the flight's stations), computed a few at a time on
+ * the shared worker pool. `cancel()` stops feeding new work (blocks already sent still finish).
+ */
+export class RayTableBatch {
+  private cancelled = false;
+  private nextIdx = 0;
+  private done = 0;
+  readonly tables: (GpuRayTable | null)[];
+
+  constructor(
+    private readonly params: WormholeParams,
+    private readonly map: RadialMap,
+    readonly lcs: readonly number[],
+    private readonly onProgress: (done: number, total: number, batch: RayTableBatch) => void,
+    private readonly n = 2048,
+  ) {
+    this.tables = lcs.map(() => null);
+    const inFlight = Math.max(2, Math.min(4, pool.size));
+    for (let k = 0; k < inFlight; k++) this.feed();
+  }
+
+  get complete(): boolean {
+    return this.done === this.lcs.length;
+  }
+
+  cancel(): void {
+    this.cancelled = true;
+  }
+
+  private feed(): void {
+    if (this.cancelled || this.nextIdx >= this.lcs.length) return;
+    const idx = this.nextIdx++;
+    const lc = this.lcs[idx] as number;
+    const key = tableKey(this.params, lc, this.n);
+    const hit = cache.get(key);
+    const finish = (t: GpuRayTable): void => {
+      if (this.cancelled) return;
+      this.tables[idx] = t;
+      this.done++;
+      this.onProgress(this.done, this.lcs.length, this);
+      this.feed();
+    };
+    if (hit) {
+      queueMicrotask(() => finish(hit));
+      return;
+    }
+    const plan = planRayTable(this.map.wormhole, this.map, lc, this.n);
+    pool.run(this.params, plan, key, finish, 2);
   }
 }
