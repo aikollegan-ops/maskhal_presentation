@@ -1,6 +1,6 @@
 import { sv } from '../../content/sv';
 import { R0 } from '../../physics';
-import { createBuildVisuals } from '../buildVisuals';
+import { createBuildVisuals, createSchwarzschildCard } from '../buildVisuals';
 import { createControls } from '../controls';
 import { formatFixed, formatNumber } from '../format';
 import { tex } from '../math';
@@ -39,23 +39,27 @@ export function createBuildSection(store: Store): HTMLElement {
     <div class="build">
       <div class="build__controls reveal" data-role="controls"></div>
       <div class="build__output">
+        <div data-role="schw"></div>
         <div data-role="visuals"></div>
-        <div class="card reveal">
+        <div class="card reveal" data-role="checkcard">
           <h3 class="card__title">${sv.checks.title}</h3>
           <ul class="checks" data-role="checks"></ul>
           <p class="warn" data-role="near" hidden>${sv.checks.nearFlare}</p>
           <p class="note" data-role="b3note" hidden>${sv.checks.b3Positive}</p>
         </div>
-        <div class="plots reveal">
+        <details class="build__more" data-role="more">
+        <summary>${sv.build.moreTitle}</summary>
+        <div class="plots">
           <figure class="figure"><figcaption>${sv.build.plotBTitle}</figcaption><div data-role="plot-b"></div></figure>
           <figure class="figure"><figcaption>${sv.build.plotPhiTitle}</figcaption><div data-role="plot-phi"></div></figure>
         </div>
-        <div class="card card--eq reveal">
+        <div class="card card--eq">
           <div class="eq">${tex(METRIC_TEX, true)}</div>
           <p class="note">${sv.build.metricNote}</p>
           <div class="eq">${tex(FLARE_TEX, true)}</div>
           <p class="note">${sv.build.explain} ${sv.build.flare}</p>
         </div>
+        </details>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {
@@ -64,7 +68,19 @@ export function createBuildSection(store: Store): HTMLElement {
     return el;
   };
   createControls(store, q('controls'), 'bygg');
-  q('visuals').replaceWith(createBuildVisuals(store));
+  const visuals = createBuildVisuals(store);
+  q('visuals').replaceWith(visuals);
+  q('schw').replaceWith(createSchwarzschildCard(store));
+  const checkCard = q('checkcard');
+  const more = q('more');
+  const showSchw = (): void => {
+    const on = store.state.schwarzschild;
+    visuals.hidden = on;
+    checkCard.hidden = on;
+    more.hidden = on;
+  };
+  showSchw();
+  store.subscribe(showSchw);
   const checks = q('checks');
   const near = q('near');
   const b3 = q('b3note');

@@ -82,7 +82,18 @@ describe('M3 helpers', () => {
     const m = s.radialMap();
     expect(s.radialMap()).toBe(m);
     expect(m.lMax).toBeGreaterThanOrEqual(400);
-    s.set({ params: PRESETS.mtWithMass });
+    s.set({ params: PRESETS.ellis });
     expect(s.radialMap()).not.toBe(m);
+  });
+});
+
+describe('Store defaults and Schwarzschild flag', () => {
+  it('starts on the Morris–Thorne preset; choosing a wormhole clears the Schwarzschild view', () => {
+    const s = new Store(undefined, (f) => f());
+    expect(s.state.params).toEqual(PRESETS.mtWithMass);
+    s.set({ schwarzschild: true });
+    expect(s.state.schwarzschild).toBe(true);
+    s.set({ params: PRESETS.ellis });
+    expect(s.state.schwarzschild).toBe(false);
   });
 });

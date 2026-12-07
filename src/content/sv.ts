@@ -142,9 +142,9 @@ export const sv = {
         adv: 'Figuren är ritad exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
       },
       {
-        scene: 'bro', year: '1935', kicker: 'Det första maskhålet', title: 'Einstein–Rosen-bron',
+        scene: 'bro', year: '1935', kicker: 'Det första teoretiska maskhålet', title: 'Einstein–Rosen-bron',
         text: [
-          'Redan 1916 räknade Ludwig Flamm ut hur rummet i Schwarzschilds lösning är format. Ritat som en yta blir det två trattar som möts vid horisonten. Einstein och Rosen använde samma geometri 1935 i en modell av elementarpartiklar, som en bro mellan två likadana rum. Samma lösning kan beskriva en bro mellan två olika universum eller mellan två avlägsna ställen i vårt eget (Lobo, 2016; Morris & Thorne, 1988).',
+          'Redan 1916 räknade Ludwig Flamm ut hur rummet i Schwarzschilds lösning är format. Ritat som en yta blir det två trattar som möts vid horisonten. Einstein och Rosen använde samma geometri 1935 i en modell av elementarpartiklar, som en bro mellan två likadana rum. Samma lösning kan beskriva en bro mellan två olika universum eller mellan två avlägsna ställen i vårt eget (Lobo, 2016; Morris & Thorne, 1988). Det var det första maskhålet i teorin. Något maskhål har aldrig observerats; alla maskhål på den här sidan är lösningar till fältekvationerna.',
           'Men bron går inte att resa genom (Morris & Thorne, 1988):',
         ],
         problems: [
@@ -245,11 +245,11 @@ export const sv = {
   chapters: {
     intro: {
       title: 'Bakgrund',
-      lead: 'Innan vi bygger ett eget maskhål: vad säger relativitetsteorin, och varför går det första maskhålet som hittades inte att resa genom?',
+      lead: 'Innan vi bygger ett eget maskhål: vad säger relativitetsteorin, och varför går det första teoretiska maskhålet inte att resa genom?',
     },
     bygg: {
       title: 'Bygg ditt maskhål',
-      lead: 'Välj en formfunktion b(r) och en rödförskjutningsfunktion Φ(r) med reglagen. Formfunktionen bestämmer rummets form, rödförskjutningsfunktionen bestämmer hur tiden går. Sex villkor kontrolleras direkt, och alla andra sektioner använder maskhålet du bygger här.',
+      lead: 'Här väljer du vilket maskhål resten av sidan ska visa. Börja med ett av de färdiga maskhålen och se hur tratten och klockorna ändras. Två saker bestämmer ett maskhål: formen, som tratten visar, och hur fort tiden går på olika avstånd, som klockorna visar. Vill du prova själv finns reglagen under ”Finjustera själv”.',
     },
     exotisk: {
       title: 'Exotisk materia',
@@ -294,9 +294,29 @@ export const sv = {
     presets: 'Färdiga maskhål',
     presetNames: {
       ellis: 'Ellis-maskhålet',
-      mtWithMass: 'Morris–Thorne exempel med massa',
+      mtWithMass: 'Morris–Thorne-maskhål med massa',
       positiveThroatDensity: 'Positiv energitäthet vid halsen',
       invalidNoFlareOut: 'Ogiltigt: ingen flare-out',
+    },
+    presetDesc: {
+      mtWithMass: 'Ett maskhål i Morris och Thornes form som långt bortifrån drar i saker som en massa M, och där tiden går lite långsammare nära halsen.',
+      ellis: 'Det enklaste maskhålet: b(r) = r₀²/r och Φ = 0, så tiden går lika fort överallt. Det kallas så efter Homer Ellis, som beskrev ett sådant maskhål på 1970-talet (Lobo, 2016).',
+      positiveThroatDensity: 'Energitätheten i halsen är positiv, men spänningen är ändå större. Det är fortfarande exotisk materia.',
+      invalidNoFlareOut: 'Formen vidgar sig inte från halsen, så det finns ingen tratt att resa genom. Visar varför flare-out krävs.',
+    },
+    schwarzschild: 'Schwarzschild (Einstein–Rosen-bron)',
+    schwarzschildDesc: 'Det första teoretiska maskhålet. Går inte att resa genom.',
+    more: 'Finjustera själv',
+    moreHint: 'Här ändrar du formlerna bakom maskhålet direkt. Allt annat på sidan följer med.',
+    hints: {
+      family: 'Formfunktionen b(r) bestämmer trattens form. Det finns tre familjer av formler att välja mellan.',
+      gamma: 'Hur snabbt b avtar utåt. Större γ ger en kortare och skarpare hals.',
+      M: 'Hur tungt maskhålet verkar sett långt bortifrån, mätt i halsradier.',
+      a: 'Lutningen b′(r₀) vid halsen. Över 1 vidgar sig inte tratten, och maskhålet blir ogiltigt.',
+      redshift: 'Rödförskjutningsfunktionen Φ(r) bestämmer hur fort tiden går. Klockan vid halsen går e^Φ gånger så fort som långt bort.',
+      A: 'Hur mycket långsammare tiden går vid halsen. A = 0 ger samma takt överallt.',
+      n: 'Hur snabbt tidseffekten avtar med avståndet från halsen.',
+      r0: 'Halsens storlek. Påverkar siffrorna i SI-enheter och hur starka krafterna blir för en resenär, inte formen.',
     },
     family: 'Formfunktion b(r)',
     familyNames: {
@@ -318,19 +338,19 @@ export const sv = {
     units: 'Enheter',
     unitGeo: 'Geometriserade enheter',
     unitSi: 'SI',
-    unitHintGeo: 'Längder i r₀, G = c = 1.',
+    unitHintGeo: 'Längder mäts i halsradier r₀, och ljusets fart och gravitationskonstanten sätts till 1.',
     unitHintSi: 'Längder i meter; G och c skrivs ut.',
   },
   checks: {
     title: 'Giltighetskontroll',
-    throat: 'Hals: b(r₀) = r₀',
+    throat: 'Det finns en hals: b(r₀) = r₀',
     throatNote: 'Uppfylls alltid per konstruktion.',
-    flareOut: 'Flare-out vid halsen: b′(r₀) < 1',
-    bBelowR: 'b(r) < r för alla r > r₀',
-    flat: 'Asymptotisk planhet: |b/r| < 10⁻² vid r = 1000 r₀',
-    horizon: 'Ingen horisont: Φ ändlig överallt',
+    flareOut: 'Tratten vidgar sig från halsen (flare-out): b′(r₀) < 1',
+    bBelowR: 'Rummet hänger ihop utanför halsen: b(r) < r',
+    flat: 'Rummet blir platt långt bort: |b/r| < 10⁻² vid r = 1000 r₀',
+    horizon: 'Ingen horisont, så man kan resa åt båda hållen: Φ ändlig överallt',
     horizonNote: 'Uppfylls alltid för den här familjen.',
-    nec: 'Nollenergivillkoret (NEC) vid halsen: ρ + p_r < 0',
+    nec: 'Exotisk materia vid halsen (NEC bryts): ρ + p_r < 0',
     necViolated: 'Exotisk materia krävs',
     necHeld: 'NEC bryts inte',
     nearFlare: 'Nästan ingen flare-out – beräkningen är osäker',
@@ -365,6 +385,20 @@ export const sv = {
     throat: 'hals',
     lineBeqR: 'b = r',
     visualTitle: 'Så ser ditt maskhål ut',
+    moreTitle: 'Visa formlerna och graferna',
+    schw: {
+      badge: 'Går inte att resa genom',
+      text: [
+        'Skriver man Schwarzschilds lösning från introt på Morris och Thornes form blir formfunktionen konstant, b(r) = Rₛ, och halsen ligger vid horisonten, r₀ = Rₛ. Formen klarar flare-out, eftersom b′(r₀) = 0. Men rödförskjutningsfunktionen blir Φ(r) = ½ ln(1 − r₀/r), och den går mot minus oändligheten vid halsen.',
+        'Därför står en klocka vid halsen helt still sett långt bortifrån, som klockorna visar. Där finns en horisont, och den släpper bara igenom saker åt ena hållet. Dessutom är bron inte statisk: den kollapsar så snabbt att inte ens ljus hinner igenom (Morris & Thorne, 1988).',
+      ],
+      rows: [
+        ['ok', 'Det finns en hals: b(r₀) = r₀'],
+        ['ok', 'Tratten vidgar sig från halsen: b′(r₀) = 0 < 1'],
+        ['fail', 'Ingen horisont: Φ → −∞ vid halsen, så här finns en horisont'],
+      ],
+      note: 'Resten av sidan visar fortfarande det senaste maskhålet som går att resa genom.',
+    },
     funnelTitle: 'Formen bestäms av b(r)',
     funnelAria: 'Inbäddningsdiagram av maskhålet i perspektiv, med en resenär som rör sig från Sida A genom halsen till Sida B.',
     funnelNote:
@@ -575,7 +609,7 @@ export const sv = {
   },
   trip: {
     intro:
-      'Morris och Thorne ställer upp krav för att resan ska gå att göra bekvämt: resenären ska inte känna en acceleration större än ungefär en jordgravitation, g⊕, tidvattenkrafterna mellan olika delar av kroppen (längd ξ = 2 m) ska vara högst g⊕, och resan bör ta högst ungefär ett år både för resenären och för dem som väntar på stationerna (Morris och Thorne 1988, ekv. (41), (44), (49) och (50)). Här håller resenären konstant fart v hela vägen, från l = +L till l = −L.',
+      'Morris och Thorne ställer upp krav för att resan ska gå att göra bekvämt: resenären ska inte känna en acceleration större än ungefär en jordgravitation, g⊕ = 9,81 m/s², tidvattenkrafterna mellan olika delar av kroppen (längd ξ = 2 m) ska vara högst g⊕, och resan bör ta högst ungefär ett år både för resenären och för dem som väntar på stationerna (Morris och Thorne 1988, ekv. (41), (44), (49) och (50)). Här håller resenären konstant fart v hela vägen, från l = +L till l = −L.',
     controls: 'Resan',
     speed: 'Fart v (andel av c)',
     speedValue: (v: string, kms: string) => `${v} c · ${kms} km/s`,
@@ -632,7 +666,7 @@ export const sv = {
   },
   survive: {
     gaugeAria: (g: string, verdict: string) => `Mätare: den största accelerationen under resan är ${g} g⊕. ${verdict}`,
-    gaugeUnit: 'g⊕ som mest',
+    gaugeUnit: 'gånger jordens tyngdacceleration g⊕, som mest',
     verdicts: {
       survive: 'Du överlever',
       uncomfortable: 'Obekvämt men överlevbart',

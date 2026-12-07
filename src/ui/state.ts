@@ -37,6 +37,8 @@ export interface AppState {
   readonly tripV: number;
   /** The trip goes from l = +tripL to l = −tripL (units of r0). */
   readonly tripL: number;
+  /** Builder only: the Schwarzschild (Einstein–Rosen) explanation is shown instead of a wormhole. */
+  readonly schwarzschild: boolean;
 }
 
 export interface Evaluated {
@@ -88,13 +90,14 @@ export class Store {
     private readonly schedule: Scheduler = defaultScheduler,
   ) {
     this.s = {
-      params: PRESETS.ellis,
+      params: PRESETS.mtWithMass,
       r0SI: 1000,
       unit: 'geo',
       exoticR: PARAM_RANGES.exoticR.default,
       exoticAxis: 'r',
       tripV: TRIP_RANGES.v.default,
       tripL: TRIP_RANGES.L.default,
+      schwarzschild: false,
       ...initial,
     };
     this.cur = evaluate(this.s.params);
@@ -120,7 +123,7 @@ export class Store {
   }
 
   set(patch: Partial<AppState>): void {
-    const next = { ...this.s, ...patch };
+    const next = { ...this.s, ...(patch.params && patch.schwarzschild === undefined ? { schwarzschild: false } : {}), ...patch };
     if (patch.params && !sameParams(patch.params, this.s.params)) {
       this.cur = evaluate(patch.params);
       if (this.cur.report.valid) this.eff = this.cur;
