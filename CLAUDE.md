@@ -40,7 +40,7 @@ Hard rules (details in the brief):
 - Work happens on a branch and lands on `main` through a pull request that Edvin approves after each milestone.
 
 **Design** (chosen by Edvin: "Ljusringen")
-- Display font Cormorant Garamond (italic), text font Manrope, accent `#e3c48f` (champagne), background `#07080b`. Dark theme only.
+- Display font Cormorant Garamond (italic), text font Manrope, accent `#e3c48f` (champagne), background `#12151d` (lifted from #07080b after Edvin asked for a brighter site). Dark theme only. Most equations are hidden behind "Visa matematiken" (body class `math-on`, elements `.math-only`).
 - Approved extra runtime dependencies: GSAP (ScrollTrigger) and Lenis, for scroll animation. Install them when first needed. Ask Edvin before adding any other.
 
 **Sources and copyright**

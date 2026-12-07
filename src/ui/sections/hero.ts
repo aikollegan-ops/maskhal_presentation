@@ -37,9 +37,9 @@ export function createHero(store: Store): HTMLElement {
       <h1 class="hero__title" id="hero-title">${sv.site.title}</h1>
       <p class="hero__sub">${sv.site.subtitle}</p>
       <p class="hero__question">${h.question}</p>
-      <a class="button" href="#bygg">${h.cta}</a>
+      <div class="hero__ctas"><a class="button" href="#intro">${h.cta}</a><a class="button button--ghost" href="#bygg">${h.ctaTools}</a></div>
     </div>
-    <a class="hero__scroll" href="#bygg" aria-label="${h.scroll}"><span>${h.scroll}</span><i aria-hidden="true"></i></a>
+    <a class="hero__scroll" href="#intro" aria-label="${h.scroll}"><span>${h.scroll}</span><i aria-hidden="true"></i></a>
     <p class="hero__note" data-role="note"></p>`;
   requestAnimationFrame(() => startHero(section, store));
   return section;

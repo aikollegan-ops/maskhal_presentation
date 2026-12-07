@@ -4,7 +4,7 @@ import { REPORT_URL } from '../../config';
 export type SectionId = keyof typeof sv.chapters;
 
 export const CHAPTER_ORDER: readonly SectionId[] = [
-  'bygg', 'exotisk', 'form', 'banor', 'se', 'resan', 'overlever', 'flyg', 'om',
+  'intro', 'bygg', 'exotisk', 'form', 'banor', 'se', 'resan', 'overlever', 'flyg', 'om',
 ];
 
 /** Create a full-width band with a numbered chapter header. */
