@@ -123,3 +123,6 @@ One short entry per milestone: date, what was built, decisions taken, known issu
 - Ellis wormhole explained (preset description, Lobo 2016). Default wormhole is now the Morris–Thorne preset with mass.
 - New Schwarzschild (Einstein–Rosen) preset in Bygg, marked not traversable: shows b = Rₛ, Φ = ½ ln(1 − r₀/r), stopped clock at the throat and the failed horizon check. Rest of the site keeps the last traversable wormhole (`state.schwarzschild` flag).
 - Gauge unit no longer uppercase ("g⊕" was read as G).
+
+## 2026-12-07 – Picture of Edvin removed
+- At Edvin's request the AI picture of him is gone from the site and the repo; "Om mig" keeps its text over the star-field figure. AI statement now lists only the Interstellar mood picture.
