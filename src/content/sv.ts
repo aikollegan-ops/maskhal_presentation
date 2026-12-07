@@ -58,7 +58,7 @@ export const sv = {
           'År 1905 publicerade Albert Einstein den speciella relativitetsteorin. Den bygger på två postulat: fysikens lagar är desamma för alla som inte accelererar, och ljuset i vakuum har samma fart för alla sådana observatörer.',
           'Tänk dig en ljusklocka: ljus som studsar mellan två speglar, ett tick per studs. Om en likadan klocka susar förbi dig måste ljuset i den gå en längre, sned väg. Ljusets fart är ändå densamma, så den klockan tickar långsammare sett från dig. Det kallas tidsdilatation (Pössel, 2021).',
         ],
-        math: 'Faktorn är $\\gamma = 1/\\sqrt{1 - v^2/c^2}$. Klockan i figuren har farten $v$, och siffran ovanför är $\\gamma$ för just den farten.',
+        adv: 'Faktorn är $\\gamma = 1/\\sqrt{1 - v^2/c^2}$. Klockan i figuren har farten $v$, och siffran ovanför är $\\gamma$ för just den farten.',
       },
       {
         scene: 'ekv', year: '1915', kicker: 'Allmän relativitetsteori', title: 'Gravitation eller acceleration?',
@@ -73,7 +73,7 @@ export const sv = {
           'Enligt allmän relativitetsteori färdas allt längs de rakaste möjliga linjerna i rumtiden. De kallas geodeter. I platt rumtid är de vanliga raka linjer. När rumtiden är krökt kan två geodeter som börjar parallellt närma sig varandra, utan att någon kraft verkar. Det är det vi upplever som gravitation (Einstein Online, u.å.-a).',
           'Två personer som går rakt norrut från ekvatorn möts till slut vid nordpolen, fast ingen av dem har svängt. Massa och energi kröker rumtiden, och krökningen bestämmer i sin tur hur massa och energi rör sig, en ”kosmisk dans” (Einstein Online, u.å.-b). Sambandet beskrivs av Einsteins fältekvationer.',
         ],
-        mathTex: 'G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}',
+        mathTex: ['G_{\\mu\\nu} = \\frac{8\\pi G}{c^4}\\, T_{\\mu\\nu}'],
         math: 'Vänsterledet beskriver rumtidens krökning och högerledet dess innehåll av massa och energi, energi-rörelsemängdstensorn $T_{\\mu\\nu}$. Ekvationen ryms på en rad men är egentligen 16 ekvationer.',
       },
       {
@@ -82,8 +82,8 @@ export const sv = {
           'Allmän relativitetsteori bygger på geometri. Zoomar man in tillräckligt nära en punkt på en krökt yta ser den platt ut, precis som jorden verkar platt för oss. Där gäller Pythagoras sats för oändligt korta sträckor (Pinochet, 2026).',
           'Den metriska tensorn bygger ut Pythagoras sats till krökta rum, fler dimensioner och tid. En sådan regel kallas en metrik. Den berättar hur tid och avstånd mäts på varje plats, och ur den kan man räkna ut rumtidens krökning.',
         ],
-        mathTex: 'ds^2 = -c^2\\,dt^2 + dx^2 + dy^2 + dz^2',
-        math: 'Minkowskimetriken, för platt rumtid. Tiden har motsatt tecken mot rummet, eftersom tid och rum är fundamentalt olika.',
+        mathTex: ['dl^2 = dx^2 + dy^2', 'ds^2 = -c^2\\,dt^2 + dx^2 + dy^2 + dz^2'],
+        math: 'Överst Pythagoras sats för oändligt korta sträckor. Under den Minkowskimetriken, som beskriver platt rumtid. Tiden har motsatt tecken mot rummet, eftersom tid och rum är fundamentalt olika. Här skrivs c ut, som i rapporten.',
       },
       {
         scene: 'schwarzschild', year: '1916', kicker: 'Svarta hål', title: 'Schwarzschilds lösning',
@@ -91,8 +91,12 @@ export const sv = {
           'Den första exakta lösningen av fältekvationerna hittade Karl Schwarzschild 1916. Den beskriver rumtiden utanför en sfärisk massa som inte roterar, till exempel en stjärna eller en planet (Schwarzschild, 1916/1999).',
           'Om hela massan ryms innanför Schwarzschildradien blir den ett svart hål. Vid den radien finns en horisont: en gräns som man kan passera åt ena hållet men aldrig åt det andra (Pinochet, 2026).',
         ],
-        mathTex: 'ds^2 = -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right),\\qquad R_S = \\frac{2GM}{c^2}',
-        math: 'Figuren är ett inbäddningsdiagram av rummet i Schwarzschilds lösning, ritat exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
+        mathTex: [
+          '\\begin{aligned} ds^2 = {}& -\\left(1-\\frac{R_S}{r}\\right)c^2dt^2 + \\frac{dr^2}{1-R_S/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
+          'R_S = \\frac{2GM}{c^2}',
+        ],
+        math: 'Långt bort blir faktorerna 1 och metriken blir Minkowskimetriken igen. Vid $r = R_S$ går en term mot oändligheten, och där ligger horisonten.',
+        adv: 'Figuren är ett inbäddningsdiagram av rummet i Schwarzschilds lösning, ritat exakt: $z(r) = 2\\sqrt{R_S\\,(r - R_S)}$.',
       },
       {
         scene: 'bro', year: '1935', kicker: 'Det första maskhålet', title: 'Einstein–Rosen-bron',
@@ -112,7 +116,7 @@ export const sv = {
           'År 1988 vände Michael Morris och Kip Thorne på frågan. I stället för att börja med materian och räkna ut rumtiden bestämde de först vilken form maskhålet ska ha, och räknade sedan ut vilken materia som krävs (Lobo, 2016).',
           'Deras krav: en hals som förbinder två platta områden av rumtiden, ingen horisont, tidvattenkrafter som en människa tål, en resa på högst omkring ett år, och materia som går att förklara fysikaliskt (Morris & Thorne, 1988).',
         ],
-        showTex: 'ds^2 = -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right)',
+        showTex: '\\begin{aligned} ds^2 = {}& -e^{2\\Phi(r)}c^2dt^2 + \\frac{dr^2}{1-b(r)/r} \\\\ & + r^2\\left(d\\theta^2+\\sin^2\\theta\\,d\\varphi^2\\right) \\end{aligned}',
         after: 'Metriken liknar Schwarzschilds, men två delar är utbytta mot funktioner som man själv väljer. Formfunktionen b(r) bestämmer maskhålets form och rödförskjutningsfunktionen Φ(r) hur fort tiden går på olika avstånd. Halsen ligger där b(r) = r, och för att maskhålet ska vidga sig som en tratt på båda sidor måste b växa långsammare än r vid halsen. Det kallas flare-out. Här skrivs c ut, som i rapporten.',
       },
       {
@@ -121,7 +125,8 @@ export const sv = {
           'Med metriken kan man räkna ut vilken energi-rörelsemängdstensor som krävs. Vid halsen blir svaret enkelt: energitätheten är b′(r₀) gånger spänningen, och eftersom flare-out kräver b′(r₀) < 1 är spänningen större än energitätheten.',
           'För all materia vi känner till är det tvärtom. Stål har en energitäthet som är 10¹¹ gånger större än den spänning det tål innan det går sönder (Morris & Thorne, 1988). Materia med större spänning än energitäthet har aldrig observerats. Den kallas exotisk materia.',
         ],
-        math: 'Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$ (Morris & Thorne, 1988).',
+        mathTex: ['\\rho c^2 = \\frac{c^4}{8\\pi G}\\cdot\\frac{b\'}{r^2}', '\\tau = \\frac{c^4}{8\\pi G}\\cdot\\frac{b/r - 2(r-b)\\Phi\'}{r^2}'],
+        math: 'Energitätheten $\\rho c^2$ och spänningen $\\tau$ (Morris & Thorne, 1988). Vid halsen är $b(r_0) = r_0$, så $\\rho_0 c^2 = b\'(r_0)\\,\\tau_0$.'
       },
       {
         scene: 'fraga', year: '', kicker: 'Frågeställning', title: 'Vilka fysikaliska förutsättningar krävs enligt den allmänna relativitetsteorin för att ett maskhål ska kunna vara genomkorsbart?',
@@ -154,7 +159,7 @@ export const sv = {
       steel: 'Stål',
       throatBar: 'Maskhålets hals: alltid under 1',
     },
-    showMath: 'Visa matematiken',
+    showMath: 'Visa avancerad matematik',
     aiImage: 'AI-genererad illustration',
     journey: {
       title: 'Genom halsen',
@@ -671,5 +676,5 @@ export const sv = {
     top: 'Till början',
   },
   readMore: 'Läs mer i rapporten',
-  mathToggle: { show: 'Visa matematiken', hide: 'Dölj matematiken' },
+  mathToggle: { show: 'Visa avancerad matematik', hide: 'Dölj avancerad matematik' },
 } as const;
