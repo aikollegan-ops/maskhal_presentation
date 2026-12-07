@@ -126,7 +126,6 @@ a { color: var(--accent); }
 .warn { margin: 0.9rem 0 0; padding: 0.6rem 0.9rem; border: 1px solid rgba(224, 128, 108, 0.5); border-radius: 8px; color: #f0b7a8; font-size: 0.85rem; }
 .eq { overflow-x: auto; padding: 0.3rem 0; font-size: 1.05rem; }
 .eq .katex-display { margin: 0.5rem 0; }
-.readmore { font-size: 0.85rem; }
 .card--eq { margin-top: 1.5rem; }
 
 /* ---------- Builder ---------- */
@@ -135,6 +134,13 @@ a { color: var(--accent); }
 .build__output { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
 .plots { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; }
 .figure { margin: 0; min-width: 0; }
+.build-vis__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 0.8rem; }
+.build-vis__canvas { display: block; width: 100%; height: 240px; transition: opacity 0.3s; }
+.build-vis__canvas.is-dim { opacity: 0.35; }
+.build-vis__canvas--clocks { height: 200px; margin-top: 20px; }
+.balance { grid-column: 1 / -1; }
+.balance__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.balance__canvas { display: block; width: 100%; height: 280px; }
 .figure figcaption { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
 
 /* ---------- Controls ---------- */
@@ -235,6 +241,8 @@ a { color: var(--accent); }
 @media (max-width: 700px) {
   .band { padding: 4.5rem 1rem; }
   .plots { grid-template-columns: minmax(0, 1fr); }
+  .build-vis__grid, .balance__grid { grid-template-columns: minmax(0, 1fr); }
+  .build-vis__canvas--clocks { height: 150px; margin-top: 0; }
   .hero__note { display: none; }
   .upcoming { flex-direction: column; align-items: flex-start; }
   .panel { right: 0.8rem; bottom: 0.8rem; }

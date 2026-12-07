@@ -8,7 +8,8 @@ import { sv } from '../../content/sv';
 import { formatFixed } from '../format';
 
 export type SceneId =
-  | 'none' | 'stars' | 'film' | 'sr' | 'ekv' | 'geodet' | 'metrik' | 'schwarzschild' | 'bro' | 'mt' | 'exotisk' | 'fraga';
+  | 'none' | 'stars' | 'film' | 'sr' | 'ekv' | 'geodet' | 'metrik' | 'tensor' | 'globe' | 'falt'
+  | 'schwarzschild' | 'bro' | 'mt' | 'exotisk' | 'fraga';
 
 export interface SceneFrame {
   readonly ctx: CanvasRenderingContext2D;
@@ -345,6 +346,208 @@ function zoomFlat(f: SceneFrame): void {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Tensors: one arrow seen from rotating axes. The components change, the length does not.
+
+const REDUCED_MOTION = typeof window !== 'undefined'
+  && typeof window.matchMedia === 'function'
+  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function arrowLine(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, color: string, width: number): void {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const head = 6 + width * 2.5;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1 - Math.cos(a) * head * 0.8, y1 - Math.sin(a) * head * 0.8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(a - 0.38), y1 - head * Math.sin(a - 0.38));
+  ctx.lineTo(x1 - head * Math.cos(a + 0.38), y1 - head * Math.sin(a + 0.38));
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 1;
+}
+
+function miniGrid(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+  const c = size / 4;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 4; j++) ctx.strokeRect(x - size / 2 + j * c, y - size / 2 + i * c, c, c);
+  }
+}
+
+function tensorAxes(f: SceneFrame): void {
+  const { ctx, w, h, p, t: time } = f;
+  const m = Math.min(w, h);
+  const cx = w / 2;
+  const cy = h * 0.44;
+  const ax = m * 0.3;
+  const unit = ax / 5;
+  const len = 4;
+  const dir = 35 * D2R;
+  const turn = REDUCED_MOTION ? 0.3 : 0.55 * Math.sin(time * 0.7);
+
+  label(ctx, t.axesTurn, cx, Math.max(28, cy - ax - 34), { size: 22, serif: true, color: rgba(ACCENT, 0.95) });
+  // Rotated axes with a tick at every length unit.
+  const axis = (a: number, name: string): void => {
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    ctx.strokeStyle = rgba(BLUE, 0.6);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - ux * ax * 0.3, cy + uy * ax * 0.3);
+    ctx.lineTo(cx + ux * ax, cy - uy * ax);
+    ctx.stroke();
+    for (let k = 1; k <= 4; k++) {
+      const px = cx + ux * k * unit;
+      const py = cy - uy * k * unit;
+      ctx.beginPath();
+      ctx.moveTo(px - uy * 4, py - ux * 4);
+      ctx.lineTo(px + uy * 4, py + ux * 4);
+      ctx.stroke();
+    }
+    label(ctx, name, cx + ux * (ax + 16), cy - uy * (ax + 16), { size: 22, serif: true, color: rgba(BLUE, 0.95) });
+  };
+  axis(turn, 'x');
+  axis(turn + Math.PI / 2, 'y');
+
+  // Components of the fixed arrow along the rotated axes.
+  const vx = len * Math.cos(dir - turn);
+  const vy = len * Math.sin(dir - turn);
+  const tipX = cx + len * unit * Math.cos(dir);
+  const tipY = cy - len * unit * Math.sin(dir);
+  const footX = { x: cx + vx * unit * Math.cos(turn), y: cy - vx * unit * Math.sin(turn) };
+  const footY = { x: cx - vy * unit * Math.sin(turn), y: cy - vy * unit * Math.cos(turn) };
+  ctx.setLineDash([4, 5]);
+  ctx.strokeStyle = rgba(FG, 0.45);
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY); ctx.lineTo(footX.x, footX.y);
+  ctx.moveTo(tipX, tipY); ctx.lineTo(footY.x, footY.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = rgba(BLUE, 1);
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(footX.x, footX.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(footY.x, footY.y); ctx.stroke();
+  ctx.lineWidth = 1;
+  arrowLine(ctx, cx, cy, tipX, tipY, rgba(ACCENT, 1), 3);
+  glowDot(ctx, cx, cy, 2.5, FG);
+
+  const yText = cy + ax * 0.3 + 34;
+  label(ctx, t.components(formatFixed(vx, 2), formatFixed(vy, 2)), cx, yText, { size: 16, color: rgba(BLUE, 1) });
+  label(ctx, t.length(formatFixed(Math.hypot(vx, vy), 2)), cx, yText + 26, { size: 16, color: rgba(ACCENT, 1) });
+
+  // Scalar, vector, tensor: one, four and sixteen numbers in spacetime.
+  const yRow = Math.min(h - 30, yText + 96);
+  const xs = [w * 0.18, w * 0.5, w * 0.82];
+  const names = [t.scalar, t.vector, t.tensor];
+  xs.forEach((x, i) => {
+    const a = 0.25 + 0.75 * smooth((p - 0.1 - i * 0.18) * 5);
+    ctx.save();
+    ctx.globalAlpha *= a;
+    const gy = yRow - 30;
+    if (i === 0) glowDot(ctx, x, gy, 3, ACCENT);
+    else if (i === 1) arrowLine(ctx, x - 16, gy + 8, x + 16, gy - 8, rgba(ACCENT, 1), 2);
+    else miniGrid(ctx, x, gy, 30, rgba(ACCENT, 0.9));
+    ctx.restore();
+    label(ctx, names[i] ?? '', x, yRow, { size: 12, alpha: a });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Metric tensor on a globe: the same step dφ is r·sin θ·dφ long, shortest near the pole.
+
+function globeMetric(f: SceneFrame): void {
+  const { ctx, w, h, p, t: time } = f;
+  const s: SphereView = {
+    cx: w / 2, cy: h * 0.48, R: Math.min(w, h) * 0.32, tilt: 20 * D2R,
+    lon0: REDUCED_MOTION ? -0.2 : -0.2 + 0.12 * Math.sin(time * 0.3),
+  };
+  ctx.strokeStyle = rgba(FG, 0.3);
+  ctx.beginPath(); ctx.arc(s.cx, s.cy, s.R, 0, 2 * Math.PI); ctx.stroke();
+  sphereGrid(ctx, s, 30, 0.13);
+  const half = 22 * D2R;
+  for (const lo of [-half, half]) {
+    const pts: [number, number][] = [];
+    for (let la = -90; la <= 90; la += 2) pts.push([la * D2R, lo]);
+    sphereLine(ctx, s, pts, BLUE, 0.55, 1.2);
+  }
+  const segment = (lat: number, color: string): void => {
+    const pts: [number, number][] = [];
+    for (let k = 0; k <= 30; k++) pts.push([lat, -half + (2 * half * k) / 30]);
+    sphereLine(ctx, s, pts, color, 1, 3.5);
+  };
+  segment(0, BLUE);
+  const lat = 60 * D2R * smooth(p * 1.4);
+  const theta = Math.PI / 2 - lat;
+  segment(lat, ACCENT);
+
+  const eqMid = proj(s, 0, 0);
+  label(ctx, t.equator, eqMid.x, eqMid.y + 24, { size: 13, color: rgba(BLUE, 1) });
+  const top = proj(s, lat, 0);
+  label(ctx, t.theta(formatFixed(theta / D2R, 0)), top.x, top.y - 20, { size: 15, serif: true, color: rgba(ACCENT, 1), alpha: smooth(lat / (8 * D2R)) });
+  const pole = proj(s, Math.PI / 2, 0);
+  glowDot(ctx, pole.x, pole.y, 2.5, FG);
+  label(ctx, t.sameStep, w / 2, Math.max(24, s.cy - s.R - 34), { size: 22, serif: true, color: rgba(ACCENT, 0.95) });
+  label(ctx, t.ratio(formatFixed(Math.sin(theta), 2)), w / 2, Math.min(h - 24, s.cy + s.R + 40), { size: 14 });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Field equations: two symmetric 4 × 4 tensors, 16 equations of which 10 are independent.
+
+function fieldEquations(f: SceneFrame): void {
+  const { ctx, w, h, t: time } = f;
+  const cs = Math.min(w * 0.075, h * 0.075, 46);
+  const gw = cs * 4;
+  const gap = Math.min(w * 0.17, 130);
+  const xL = w / 2 - gap / 2 - gw;
+  const xR = w / 2 + gap / 2;
+  const y0 = h / 2 - gw / 2 - 10;
+  const upper: [number, number][] = [];
+  for (let i = 0; i < 4; i++) for (let j = i; j < 4; j++) upper.push([i, j]);
+  const n = REDUCED_MOTION ? 10 : Math.min(10, Math.floor(time * 1.6) + 1);
+  const lit = new Map<number, number>();
+  for (let k = 0; k < n; k++) {
+    const [i, j] = upper[k] ?? [0, 0];
+    lit.set(i * 4 + j, k);
+    lit.set(j * 4 + i, k);
+  }
+  const grid = (x0: number, sym: string, caption: string): void => {
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const k = lit.get(i * 4 + j);
+        if (k !== undefined) {
+          const newest = k === n - 1 && n < 10;
+          ctx.fillStyle = rgba(i === j ? ACCENT : BLUE, newest ? 0.85 : i === j ? 0.45 : 0.32);
+          ctx.fillRect(x0 + j * cs + 2, y0 + i * cs + 2, cs - 4, cs - 4);
+        }
+        ctx.strokeStyle = rgba(FG, 0.35);
+        ctx.strokeRect(x0 + j * cs + 2, y0 + i * cs + 2, cs - 4, cs - 4);
+      }
+      label(ctx, String(i), x0 - 12, y0 + i * cs + cs / 2, { size: 11, color: rgba(FG, 0.5) });
+      label(ctx, String(i), x0 + i * cs + cs / 2, y0 - 12, { size: 11, color: rgba(FG, 0.5) });
+    }
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = rgba(FG, 0.4);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + gw, y0 + gw); ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx, sym, x0 + gw / 2 - 6, y0 - 44, { size: 32, serif: true, color: rgba(FG, 0.95) });
+    label(ctx, 'μν', x0 + gw / 2 + 14, y0 - 36, { size: 17, serif: true, color: rgba(FG, 0.95) });
+    label(ctx, caption, x0 + gw / 2, y0 + gw + 22, { size: 13, color: rgba(FG, 0.7) });
+  };
+  grid(xL, 'G', t.curvature);
+  grid(xR, 'T', t.matter);
+  label(ctx, '=', w / 2, y0 + gw / 2 + 12, { size: 30, color: rgba(FG, 0.9) });
+  label(ctx, '8πG/c⁴', w / 2, y0 + gw / 2 - 18, { size: 15, serif: true, color: rgba(FG, 0.8) });
+  label(ctx, t.independent(n), w / 2, y0 + gw + 66, { size: 22, serif: true, color: rgba(ACCENT, 0.95) });
+  label(ctx, t.symmetric, w / 2, y0 + gw + 94, { size: 13, color: rgba(FG, 0.65) });
+}
+
+// ---------------------------------------------------------------------------------------------
 // Embedding diagrams (exact profiles z(r)).
 
 interface FunnelSpec {
@@ -530,6 +733,9 @@ export function drawScene(id: SceneId, f: SceneFrame): void {
     case 'ekv': equivalence(f); break;
     case 'geodet': geodesics(f); break;
     case 'metrik': zoomFlat(f); break;
+    case 'tensor': tensorAxes(f); break;
+    case 'globe': globeMetric(f); break;
+    case 'falt': fieldEquations(f); break;
     case 'schwarzschild': schwarzschild(f); break;
     case 'bro': bridge(f); break;
     case 'mt': morrisThorne(f); break;

@@ -1,11 +1,12 @@
 import { sv } from '../../content/sv';
 import { R0 } from '../../physics';
+import { createBuildVisuals } from '../buildVisuals';
 import { createControls } from '../controls';
 import { formatFixed, formatNumber } from '../format';
 import { tex } from '../math';
 import { Plot } from '../plot';
 import type { Store } from '../state';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const METRIC_TEX = String.raw`ds^2=-e^{2\Phi(r)}\,dt^2+\frac{dr^2}{1-b(r)/r}+r^2\left(d\theta^2+\sin^2\theta\,d\varphi^2\right)`;
 const FLARE_TEX = String.raw`b(r_0)=r_0,\qquad b'(r_0)<1,\qquad b(r)<r\ \ (r>r_0)`;
@@ -38,6 +39,7 @@ export function createBuildSection(store: Store): HTMLElement {
     <div class="build">
       <div class="build__controls reveal" data-role="controls"></div>
       <div class="build__output">
+        <div data-role="visuals"></div>
         <div class="card reveal">
           <h3 class="card__title">${sv.checks.title}</h3>
           <ul class="checks" data-role="checks"></ul>
@@ -53,7 +55,6 @@ export function createBuildSection(store: Store): HTMLElement {
           <p class="note">${sv.build.metricNote}</p>
           <div class="eq">${tex(FLARE_TEX, true)}</div>
           <p class="note">${sv.build.explain} ${sv.build.flare}</p>
-          <p>${readMoreLink()}</p>
         </div>
       </div>
     </div>`;
@@ -63,6 +64,7 @@ export function createBuildSection(store: Store): HTMLElement {
     return el;
   };
   createControls(store, q('controls'), 'bygg');
+  q('visuals').replaceWith(createBuildVisuals(store));
   const checks = q('checks');
   const near = q('near');
   const b3 = q('b3note');

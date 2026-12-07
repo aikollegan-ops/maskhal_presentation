@@ -7,7 +7,7 @@ import { formatDuration, formatFixed, formatLengthMeters, formatNumber, formatWi
 import { R0_SI_MAX, type Store } from '../state';
 import { makeButton } from '../widgets';
 import { tripState } from './resan';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 /** Gauge scale: decades of g⊕ from LOG_MIN to LOG_MAX. */
 const LOG_MIN = -3;
@@ -101,7 +101,6 @@ export function createSurviveSection(store: Store): HTMLElement {
       </div>
       <div class="card reveal">
         <p class="note note--accent">${t.criteria}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends Element>(role: string): T => {

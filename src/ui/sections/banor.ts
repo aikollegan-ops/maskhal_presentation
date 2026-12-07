@@ -15,7 +15,7 @@ import { OUTCOME_COLOR, hexToRgb } from '../outcomeColors';
 import { drawDiagram, type DiagramRay } from '../pathDiagram';
 import type { Store } from '../state';
 import { makeButton, makeSeg } from '../widgets';
-import { createBand, readMoreLink } from './shared';
+import { createBand } from './shared';
 
 const DEG = Math.PI / 180;
 const MAX_POINTS = 700;
@@ -82,7 +82,6 @@ export function createPathsSection(store: Store): HTMLElement {
         <h3 class="card__title">${sv.paths.eqTitle}</h3>
         <div class="eqs">${EQS.map((e) => `<div class="eq">${tex(e)}</div>`).join('')}</div>
         <p class="note">${sv.paths.eqNote}</p>
-        <p>${readMoreLink()}</p>
       </div>
     </div>`;
   const q = <T extends HTMLElement>(role: string): T => {
