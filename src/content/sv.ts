@@ -364,6 +364,18 @@ export const sv = {
     plotPhiAria: 'Graf över rödförskjutningsfunktionen Φ(r).',
     throat: 'hals',
     lineBeqR: 'b = r',
+    visualTitle: 'Så ser ditt maskhål ut',
+    funnelTitle: 'Formen bestäms av b(r)',
+    funnelAria: 'Inbäddningsdiagram av maskhålet i perspektiv, med en resenär som rör sig från Sida A genom halsen till Sida B.',
+    funnelNote:
+      'Inbäddningsdiagrammet för ditt maskhål, ritat exakt ut till r = 6 r₀. Dra i formfunktionens reglage: när b′(r₀) är litet böjer tratten av skarpt vid halsen, och ju närmare 1 det kommer, desto längre och rakare blir halsen.',
+    invalidFunnel: 'Ogiltigt maskhål: tratten visar det senaste giltiga.',
+    clocksTitle: 'Tiden bestäms av Φ(r)',
+    clocksAria: 'Fyra klockor som står stilla på olika avstånd från halsen och tickar olika fort.',
+    clocksNote:
+      'Klockor som står stilla på olika avstånd från halsen. Var och en går e<sup>Φ(r)</sup> gånger så fort som en klocka långt bort. Med A = 0 är Φ = 0 överallt och alla går lika fort. Med A > 0 går tiden långsammare nära halsen, med A < 0 snabbare.',
+    clockPlaces: ['halsen', 'r = 2 r₀', 'r = 4 r₀', 'långt bort'],
+    clockRate: (x: string) => `× ${x}`,
     metricNote: 'Morris och Thornes metrik, med signaturen (−, +, +, +). Från och med här är G = c = 1: ljusets fart och gravitationskonstanten sätts till 1, så att formlerna blir kortare, och längder mäts i halsens radie r₀. Väljer du SI i panelen räknas alla siffror om till meter, kilogram och sekunder.',
     explain:
       'Radialkoordinaten r är sådan att 2πr är omkretsen av en cirkel, och r når ett minimum r₀ vid halsen. Egenavståndet l är positivt på Sida A och negativt på Sida B.',
@@ -404,6 +416,14 @@ export const sv = {
     equationsNoteGeo: 'Här är G = c = 1.',
     equationsNoteSi: 'I SI-läget skrivs c och G ut: tätheter multipliceras med c²/G och tryck med c⁴/G.',
     b3NoteTitle: 'Positiv energitäthet, men ändå exotisk',
+    balanceTitle: 'Vågen i halsen',
+    balanceAria: (rho: string, tau: string) => `Balansvåg: energitätheten ρ₀c² = ${rho} på ena skålen, spänningen τ₀ = ${tau} på den andra. Vågen tippar mot spänningen.`,
+    balanceRho: 'energitäthet ρ₀c²',
+    balanceTau: 'spänning τ₀',
+    balanceVerdict: (x: string) => `Spänningen är ${x} gånger energitätheten`,
+    balanceVerdictNeg: 'Energitätheten är negativ',
+    balanceNote:
+      'På ena vågskålen ligger energitätheten och på den andra spänningen, båda i halsen på ditt maskhål. Vågen tippar mot den som är störst. För all materia vi känner till väger energitätheten tyngst; för stål är den mer än 10¹¹ gånger större. I halsen på ett giltigt maskhål väger spänningen alltid tyngst, eftersom ρ₀c² = b′(r₀) · τ₀ och flare-out kräver b′(r₀) < 1. Är b′(r₀) negativt blir energitätheten till och med negativ.',
     explain:
       'Energitätheten ρ, den radiella spänningen τ = −p_r och det laterala trycket p_t mäts av observatörer som står stilla i maskhålet. Det radiella trycket är p_r = −τ, så ρ + p_r = ρ − τ. Där det är negativt, alltså där spänningen är större än energitätheten, bryts nollenergivillkoret (NEC), och där krävs exotisk materia.',
   },

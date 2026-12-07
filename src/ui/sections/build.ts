@@ -1,5 +1,6 @@
 import { sv } from '../../content/sv';
 import { R0 } from '../../physics';
+import { createBuildVisuals } from '../buildVisuals';
 import { createControls } from '../controls';
 import { formatFixed, formatNumber } from '../format';
 import { tex } from '../math';
@@ -38,6 +39,7 @@ export function createBuildSection(store: Store): HTMLElement {
     <div class="build">
       <div class="build__controls reveal" data-role="controls"></div>
       <div class="build__output">
+        <div data-role="visuals"></div>
         <div class="card reveal">
           <h3 class="card__title">${sv.checks.title}</h3>
           <ul class="checks" data-role="checks"></ul>
@@ -62,6 +64,7 @@ export function createBuildSection(store: Store): HTMLElement {
     return el;
   };
   createControls(store, q('controls'), 'bygg');
+  q('visuals').replaceWith(createBuildVisuals(store));
   const checks = q('checks');
   const near = q('near');
   const b3 = q('b3note');

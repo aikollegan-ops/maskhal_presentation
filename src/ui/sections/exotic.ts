@@ -7,6 +7,7 @@ import { formatFixed, formatNumber, formatLengthMeters, formatWithUnit } from '.
 import { tex } from '../math';
 import { Plot, type PlotShade } from '../plot';
 import type { ExoticAxis, Store, UnitMode } from '../state';
+import { createExoticBalance } from '../exoticBalance';
 import { createBand } from './shared';
 
 const PLOT_EXTENT = 6;
@@ -70,6 +71,7 @@ export function createExoticSection(store: Store): HTMLElement {
       </aside>
     </div>
     <div class="exotic__after">
+      <div data-role="balance"></div>
       <div class="card reveal" data-role="perspective"></div>
       <div class="card card--eq reveal">
         <div class="eqs" data-role="eqs"></div>
@@ -83,6 +85,7 @@ export function createExoticSection(store: Store): HTMLElement {
     if (!el) throw new Error(`missing ${role}`);
     return el;
   };
+  q('balance').replaceWith(createExoticBalance(store));
   const plot = new Plot(q('plot'), sv.exotic.plotAria, 360);
   const readouts = q('readouts');
   const perspective = q('perspective');
