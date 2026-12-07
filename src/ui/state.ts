@@ -8,6 +8,7 @@
 import {
   PARAM_RANGES,
   PRESETS,
+  TRIP_RANGES,
   buildGeometryTable,
   buildRadialMap,
   checkWormhole,
@@ -32,6 +33,10 @@ export interface AppState {
   /** Outer radius R of the exotic-matter integral, in units of r0. */
   readonly exoticR: number;
   readonly exoticAxis: ExoticAxis;
+  /** Traveler speed v (fraction of c), shared by Resan, Överlever du? and Flyg igenom. */
+  readonly tripV: number;
+  /** The trip goes from l = +tripL to l = −tripL (units of r0). */
+  readonly tripL: number;
 }
 
 export interface Evaluated {
@@ -88,6 +93,8 @@ export class Store {
       unit: 'geo',
       exoticR: PARAM_RANGES.exoticR.default,
       exoticAxis: 'r',
+      tripV: TRIP_RANGES.v.default,
+      tripL: TRIP_RANGES.L.default,
       ...initial,
     };
     this.cur = evaluate(this.s.params);

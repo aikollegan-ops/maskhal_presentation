@@ -55,13 +55,11 @@ export const sv = {
     },
     resan: {
       title: 'Resan',
-      lead: 'Morris och Thornes resenär färdas genom maskhålet med konstant fart. Här räknas hennes egen acceleration, tidvattenkrafterna och restiderna ut.',
-      milestone: 'M5',
+      lead: 'Morris och Thornes resenär färdas rakt genom maskhålet, från en station på Sida A till en station på Sida B, med konstant fart mätt av observatörer som står stilla. Raketen ger den kraft som behövs. Här räknas hennes egen acceleration, tidvattenkrafterna över kroppen och restiderna ut för just ditt maskhål.',
     },
     overlever: {
       title: 'Överlever du?',
-      lead: 'Den största kraften längs resan avgör om en människa klarar färden, och vilken parameter du kan ändra för att göra den överlevbar.',
-      milestone: 'M5',
+      lead: 'Den största accelerationen längs resan avgör om en människa klarar färden. Sidan letar också upp en enda ändring som skulle göra resan överlevbar.',
     },
     flyg: {
       title: 'Flyg igenom',
@@ -346,6 +344,115 @@ export const sv = {
     ],
     eqNote:
       'Här är $G = c = 1$. För Ellis-maskhålet är $r_p = r_0$ och $\\Phi = 0$, så $\\sin\\alpha_c = r_0/r_c$. Geodeten integreras med Dormand–Prince 5(4) i en Web Worker, och tabellen förfinas logaritmiskt mot $\\alpha_c$.',
+  },
+  trip: {
+    intro:
+      'Morris och Thorne ställer upp krav för att resan ska gå att göra bekvämt: resenären ska inte känna en acceleration större än ungefär en jordgravitation, g⊕, tidvattenkrafterna mellan olika delar av kroppen (längd ξ = 2 m) ska vara högst g⊕, och resan bör ta högst ungefär ett år både för resenären och för dem som väntar på stationerna (Morris och Thorne 1988, ekv. (41), (44), (49) och (50)). Här håller resenären konstant fart v hela vägen, från l = +L till l = −L.',
+    controls: 'Resan',
+    speed: 'Fart v (andel av c)',
+    speedValue: (v: string, kms: string) => `${v} c · ${kms} km/s`,
+    distance: 'Stationernas avstånd från halsen, L',
+    figTitle: 'Resenären längs inbäddningsdiagrammet',
+    figAria: 'Inbäddningsdiagrammets profil med resenären som en punkt som rör sig från Sida A till Sida B.',
+    figNote: (r: string) => `Ytan visas ut till r = ${r} r₀. Resenären rör sig längs ytan med konstant fart; det är bara bilden som är förkortad i tid.`,
+    figOutside: 'utanför bilden',
+    play: 'Spela',
+    pause: 'Pausa',
+    position: 'Resenärens läge',
+    hudL: 'l',
+    hudTau: 'egentid',
+    plotTitle: 'Accelerationer längs resan',
+    plotAria: 'Graf över resenärens egen acceleration och de radiella och laterala tidvattenaccelerationerna längs resan, i enheter av g⊕.',
+    legendAccel: 'Egen acceleration a',
+    legendRadial: 'Radiell tidvattenacceleration |Δa_r|',
+    legendLateral: 'Lateral tidvattenacceleration |Δa_t|',
+    xLabel: 'l (i enheter av r₀)',
+    yLabel: 'g⊕, logaritmisk skala',
+    oneG: '1 g⊕',
+    tenG: '10 g⊕',
+    zeroNote:
+      'Med Φ ≡ 0 är både resenärens egen acceleration och den radiella tidvattenaccelerationen exakt noll överallt, så de syns inte i den logaritmiska grafen.',
+    plotNote: (r0: string) =>
+      `Accelerationerna i g⊕ = 9,81 m/s² beror på halsens radie i meter; här är r₀ = ${r0}. Tidvattenaccelerationerna gäller över kroppslängden ξ = 2 m.`,
+    readouts: 'Resans siffror',
+    gamma: 'Lorentzfaktor γ',
+    properTime: 'Restid för resenären, Δτ',
+    coordTime: 'Restid för stationerna, Δt',
+    coordNote:
+      'Δt är koordinattiden, alltså den tid som klockor hos observatörer som står stilla långt från halsen visar. Morris och Thorne kräver att stationerna ligger så långt ut att |Φ| ≪ 1 där, så att stationernas klockor går nästan lika fort.',
+    yearCheck: 'Kortare än ett år för båda?',
+    yes: 'Ja',
+    no: 'Nej',
+    maxAccel: 'Största egna acceleration',
+    maxRadial: 'Största radiella tidvattenacceleration',
+    maxLateral: 'Största laterala tidvattenacceleration',
+    where: (l: string) => `vid ${l}`,
+    geoUnitsNote: 'I geometriserade enheter: acceleration i c²/r₀ och tidvattenacceleration per längdenhet i c²/r₀², tid i r₀/c.',
+    eqTitle: 'Resenärens ekvationer',
+    eqNoteGeo:
+      'Här är G = c = 1 och ′ betyder d/dr. Ekvationerna är Morris och Thornes (1988) ekv. (41), (43), (47a), (47b), (49) och (50), med konstant fart v.',
+    eqNoteSi:
+      'I SI-läget skrivs c ut: accelerationerna multipliceras med c², och farten står som v/c. Ekvationerna är Morris och Thornes (1988) ekv. (41), (43), (47a), (47b), (49) och (50), med konstant fart v.',
+    eqSteps: [
+      'Resenärens egen acceleration, som raketen måste ge henne:',
+      'Tidvattenaccelerationen längs färdriktningen, mellan huvud och fötter:',
+      'Tidvattenaccelerationen åt sidan, som växer med farten:',
+      'Restiden för resenären och för stationerna:',
+    ],
+    sideA: 'Sida A',
+    sideB: 'Sida B',
+  },
+  survive: {
+    gaugeAria: (g: string, verdict: string) => `Mätare: den största accelerationen under resan är ${g} g⊕. ${verdict}`,
+    gaugeUnit: 'g⊕ som mest',
+    verdicts: {
+      survive: 'Du överlever',
+      uncomfortable: 'Obekvämt men överlevbart',
+      torn: 'Du slits isär',
+    },
+    verdictLead: {
+      survive: 'Ingen av de tre accelerationerna är större än 1 g⊕ någonstans längs resan. Det är Morris och Thornes krav för en bekväm resa.',
+      uncomfortable: 'Den största accelerationen ligger mellan 1 och 10 g⊕. Det är mer än Morris och Thornes krav på högst ungefär 1 g⊕, men under gränsen 10 g⊕ som den här sidan använder för obekvämt men överlevbart.',
+      torn: 'Den största accelerationen är större än 10 g⊕, den gräns som den här sidan använder för överlevbart.',
+    },
+    effects: {
+      accel: 'resenärens egen acceleration',
+      radial: 'den radiella tidvattenaccelerationen',
+      lateral: 'den laterala tidvattenaccelerationen',
+    },
+    effectsShort: {
+      accel: 'Egen acceleration',
+      radial: 'Radiellt tidvatten',
+      lateral: 'Lateralt tidvatten',
+    },
+    worst: (effect: string, g: string, where: string) => `Värst är ${effect}: ${g} g⊕ ${where}.`,
+    atThroat: 'i halsen (l = 0)',
+    atL: (l: string) => `vid l = ±${l}, alltså på samma avstånd på båda sidor om halsen`,
+    breakdown: 'De tre effekterna, största värde under resan',
+    zero: 'exakt 0',
+    suggestTitle: 'En ändring som räcker',
+    suggestNone: 'Resan är redan överlevbar. Prova att öka farten v i avsnittet Resan för att se var gränsen går.',
+    suggestV: (v: string, g: string, time: string) =>
+      `Sänk farten till v = ${v} c. Då blir den största accelerationen ${g} g⊕, och resan tar ${time} för resenären.`,
+    suggestParam: (name: string, value: string, g: string) =>
+      `Ändra ${name} till ${value}. Då blir den största accelerationen ${g} g⊕ med samma fart.`,
+    suggestR0: (r0: string, g: string) =>
+      `Ingen fart i reglagets intervall och ingen ändring av en enda maskhålsparameter räcker. Gör i stället halsen större: med r₀ = ${r0} blir den största accelerationen ${g} g⊕. Tidvattenkrafterna avtar som 1/r₀² och den egna accelerationen som 1/r₀ när L mäts i r₀.`,
+    suggestImpossible:
+      'Ingen enskild ändring av farten, en maskhålsparameter eller halsens radie inom reglagens intervall räcker för att få ner alla tre under 1 g⊕.',
+    apply: 'Prova ändringen',
+    searching: 'Letar efter en ändring …',
+    paramNames: {
+      gamma: 'γ',
+      M: 'M/r₀',
+      a: 'a',
+      A: 'A',
+      n: 'n',
+    },
+    method:
+      'Sökningen prövar först farten v på ett logaritmiskt rutnät, sedan varje parameter i ditt maskhål (formfunktionens och rödförskjutningsfunktionens) på ett rutnät över reglagets intervall, bara giltiga maskhål, och väljer den minsta ändringen. Räcker inget av det räknas den minsta halsradien fram exakt. Varje förslag kontrolleras med samma beräkning som domen.',
+    criteria:
+      'Gränserna 1 g⊕ och 10 g⊕ gäller alla tre effekterna. Morris och Thorne (1988) kräver högst ungefär 1 g⊕ för både acceleration och tidvattenkrafter; gränsen 10 g⊕ för obekvämt men överlevbart är den här sidans val.',
   },
   readMore: 'Läs mer i rapporten',
 } as const;
