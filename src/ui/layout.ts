@@ -14,7 +14,8 @@ import { createSeeSection } from './sections/see';
 import { createSurviveSection } from './sections/overlever';
 import { createFlightSection } from './sections/flyg';
 import { createTripSection } from './sections/resan';
-import { CHAPTER_ORDER, createUpcoming, type SectionId } from './sections/shared';
+import { createAboutSection } from './sections/om';
+import { CHAPTER_ORDER, type SectionId } from './sections/shared';
 import type { Store } from './state';
 
 function invalidMessage(store: Store): { title: string; text: string } | null {
@@ -218,10 +219,10 @@ export function buildApp(root: HTMLElement, store: Store): void {
     resan: createTripSection(store),
     overlever: createSurviveSection(store),
     flyg: createFlightSection(store),
-    om: createUpcoming('om'),
+    om: createAboutSection(),
   };
   for (const id of CHAPTER_ORDER) {
-    if (id !== 'bygg' && id !== 'intro') attachInvalidOverlay(sections[id], store);
+    if (id !== 'bygg' && id !== 'intro' && id !== 'om') attachInvalidOverlay(sections[id], store);
   }
   const panel = createPanel(store);
   document.body.prepend(nav);

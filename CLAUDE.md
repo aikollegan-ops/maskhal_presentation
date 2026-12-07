@@ -25,7 +25,7 @@ Hard rules (details in the brief):
 
 **Structure**
 - `src/physics/` pure physics (no DOM/WebGL), `src/workers/` Web Workers, `src/render/` WebGL/Three.js and shaders, `src/ui/` sections and state, `src/content/sv.ts` all Swedish text, `src/config.ts` (`REPORT_URL`, theme tokens), `tests/` Vitest.
-- `src/render/placeholderSky.ts` is a decorative M0 placeholder, not physics; replace it with the ray-traced hero in M4.
+- Intro (chapter 01) and journey: `src/ui/sections/intro.ts`, figures `src/ui/intro/scenes.ts`, exact figure geometry `src/physics/intro.ts`. Presenter keys (PageDown/PageUp) in `layout.ts`. `REPORT_READY` hides report links until `REPORT_URL` is set.
 
 **Physics core (M1)**
 - Import from `src/physics` (index re-exports everything). Build a wormhole with `makeWormhole(params)`, check it with `checkWormhole`, then `buildGeometryTable(w, lMax, n, report.embeddingLimitR)` for everything parametrized by l.

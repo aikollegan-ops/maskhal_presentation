@@ -100,3 +100,8 @@ One short entry per milestone: date, what was built, decisions taken, known issu
 - Math hidden by default: a "Visa matematiken" switch in the navigation and a small button where a block is hidden (`.math-only`, body class `math-on`). The builder keeps the metric and flare-out condition visible; numbers stay visible everywhere.
 - Presenter mode: PageDown/PageUp (what a clicker sends) step through the hero, each intro step, five places in the journey and each chapter.
 - Hero buttons: "Börja resan" (to the introduction) and "Hoppa till verktygen" (to Bygg).
+
+## M7 Om projektet + final pass (2026-12-07)
+- Built: section 10 "Om projektet" (`src/ui/sections/om.ts`, text in `sv.about`): the gymnasiearbete and research question, conventions, author line, report link, a factual AI-use statement marked "Utkast, Edvin redigerar", sources (the ones cited on the site, in APA as in Edvin's report, with links), tools. `REPORT_READY` in `src/config.ts`: while `REPORT_URL` is the placeholder, every "Läs mer i rapporten" link is hidden and Om projektet says the report comes later. The "Byggs i Mx" placeholder code is removed.
+- Checks: no horizontal overflow and no element wider than the viewport at 360 px and 1440 px over the whole page; every input and button has an accessible name; no console errors; 128/128 tests, lint, typecheck, build.
+- Known issues / for Edvin: fill in `REPORT_URL` when the report is online; edit the AI statement; approve the takeaway sentence. 60 fps on integrated graphics is still unverified (no GPU here); the automatic quality steps are the safeguard.
