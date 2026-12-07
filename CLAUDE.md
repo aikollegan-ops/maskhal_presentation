@@ -46,3 +46,8 @@ Hard rules (details in the brief):
 **Sources and copyright**
 - Never commit the Morris & Thorne PDF or any other copyrighted source (the repo is public). `docs/*.pdf` is in `.gitignore`. Keep `docs/morris-thorne-1988.pdf` only in the local working copy so the physics reviewer can read it. In the Claude project, copies are in the project files under `kallor/`.
 - `docs/lobo-2016.pdf` (Lobo 2016, arXiv:1604.02082) is optional background only; Morris & Thorne and the brief are the authority.
+
+**UI (M2)**
+- `src/ui/state.ts` is the global `Store` (`store.state`, `store.current` = sliders' wormhole, `store.effective` = last valid wormhole, `store.subscribe`). Sections read `effective`; only the builder shows `current`.
+- Add a section: build it with `createBand(id)` from `src/ui/sections/shared.ts`, register it in `src/ui/layout.ts`, and call `attachInvalidOverlay` there. Plots use `Plot` in `src/ui/plot.ts`; equations use `tex()` (KaTeX).
+- Runtime deps now: GSAP, Lenis, KaTeX.

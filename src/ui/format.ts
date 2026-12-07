@@ -8,7 +8,7 @@ const SUPERSCRIPT: Record<string, string> = {
   '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻',
 };
 
-function superscript(n: number): string {
+export function superscript(n: number): string {
   return String(n)
     .split('')
     .map((ch) => SUPERSCRIPT[ch] ?? ch)
@@ -37,4 +37,15 @@ export function formatNumber(x: number, digits = 2): string {
 /** Number followed by a unit, separated by a non-breaking space. */
 export function formatWithUnit(x: number, unit: string, digits = 2): string {
   return `${formatNumber(x, digits)}\u00a0${unit}`;
+}
+
+/** Fixed number of decimals with decimal comma and a true minus sign. */
+export function formatFixed(x: number, decimals: number): string {
+  const s = Math.abs(x).toFixed(decimals).replace('.', ',');
+  return x < 0 && Number(s.replace(',', '.')) !== 0 ? `${MINUS}${s}` : s;
+}
+
+/** A length given in metres, written in m or km. */
+export function formatLengthMeters(m: number): string {
+  return m < 1000 ? formatWithUnit(m, 'm', 3) : formatWithUnit(m / 1000, 'km', 3);
 }
