@@ -183,14 +183,15 @@ export function createSeeSection(store: Store): HTMLElement {
   toggles.append(gridBtn, shiftBtn, resetBtn);
   bar.append(slider.el, toggles);
 
-  function shiftFactor(rc: number): number {
-    return Math.exp(-store.effective.wormhole.phi(rc));
+  /** e^{−Φ(r_c)} for the wormhole and camera of the table on screen. */
+  function shiftFactor(tb: GpuRayTable): number {
+    return Math.exp(-tb.plan.phiC);
   }
 
   function applyLook(): void {
     if (!view) return;
     view.setGrid(local.grid);
-    view.setShift(local.shift && shown ? shiftFactor(shown.plan.rc) : 1);
+    view.setShift(local.shift && shown ? shiftFactor(shown) : 1);
   }
 
   function renderReadouts(): void {
@@ -202,7 +203,7 @@ export function createSeeSection(store: Store): HTMLElement {
     }
     const { unit, r0SI } = store.state;
     const len = (x: number): string => (unit === 'si' ? formatLengthMeters(x * r0SI) : formatWithUnit(x, 'r₀', 3));
-    const f = shiftFactor(tb.plan.rc);
+    const f = shiftFactor(tb);
     const kind = Math.abs(f - 1) < 1e-12 ? t.noShift : f > 1 ? t.blueshift : t.redshift;
     readouts.innerHTML = [
       item(t.lc, showLength(tb.plan.lc)),

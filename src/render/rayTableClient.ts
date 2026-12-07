@@ -57,14 +57,14 @@ class Pool {
   run(params: WormholeParams, plan: RayTablePlan, key: string, done: (t: GpuRayTable) => void): void {
     this.ensure();
     const id = this.next++;
-    const blocks = this.workers.length * 2;
+    const blocks = this.workers.length * 8;
     const job: Job = {
       id, key, params, plan, done,
       psi: new Float32Array(plan.n), side: new Int8Array(plan.n), t0: performance.now(),
       remaining: blocks, mismatches: 0, maxDrift: 0,
     };
     this.jobs.set(id, job);
-    // Interleave blocks so near-critical (slow) samples are spread over the workers.
+    // Many small blocks, dealt out in turn, so the slow near-critical samples (around α_c) are shared by all workers.
     for (let b = 0; b < blocks; b++) {
       const i0 = Math.floor((b * plan.n) / blocks);
       const i1 = Math.floor(((b + 1) * plan.n) / blocks);

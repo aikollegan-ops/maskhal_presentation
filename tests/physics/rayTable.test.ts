@@ -105,17 +105,26 @@ describe('asymptotic tail integral', () => {
     }
   });
 
-  it('ψ does not depend on where the ODE hands over to the tail', () => {
-    const w = makeWormhole(PRESETS.mtWithMass);
-    const map = buildRadialMap(w, 400);
-    const uc = uOfL(map, 5);
-    for (const a of [0.1, 0.4, 1.2, 2]) {
-      const near = traceLightRay(w, uc, a, { rStop: 3 });
-      const far = traceLightRay(w, uc, a, { rStop: 60 });
-      expect(near.side).toBe(far.side);
-      expect(Math.abs(near.psi - far.psi)).toBeLessThan(1e-7);
-    }
-  });
+  const handOver: WormholeParams[] = [
+    PRESETS.mtWithMass,
+    { shape: { family: 'B1', gamma: -0.3 }, redshift: { A: 0.4, n: 0.7 } },
+    { shape: { family: 'B3', a: 0.5 }, redshift: { A: -0.5, n: 2.3 } },
+    { shape: { family: 'B3', a: -1 }, redshift: { A: 0.3, n: 0.55 } },
+  ];
+  for (const params of handOver) {
+    it(`ψ does not depend on where the ODE hands over to the tail: ${JSON.stringify(params)}`, () => {
+      const w = makeWormhole(params);
+      expect(checkWormhole(w).valid).toBe(true);
+      const map = buildRadialMap(w, 400, checkWormhole(w).embeddingLimitR);
+      const uc = uOfL(map, 5);
+      for (const a of [0.1, 0.4, 1.2, 2]) {
+        const near = traceLightRay(w, uc, a, { rStop: 3 });
+        const far = traceLightRay(w, uc, a, { rStop: 60 });
+        expect(near.side).toBe(far.side);
+        expect(Math.abs(near.psi - far.psi)).toBeLessThan(2e-7);
+      }
+    });
+  }
 });
 
 describe('specialised light-ray integrator agrees with the M1 geodesic integrator', () => {
@@ -244,5 +253,7 @@ describe('performance', () => {
     const ms = performance.now() - t0;
     console.log(`ray table 4096: ${ms.toFixed(1)} ms, ${(t.totalSteps / 4096).toFixed(1)} steps/ray`);
     expect(t.mismatches).toBe(0);
+    // Single thread here; the site splits the table over up to 4 workers (measured ~65–85 ms in Chromium on 4 cores).
+    expect(ms).toBeLessThan(2000);
   });
 });

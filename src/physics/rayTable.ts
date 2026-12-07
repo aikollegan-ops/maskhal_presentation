@@ -75,8 +75,9 @@ export const DEFAULT_ATOL = 1e-9;
 
 /**
  * Exact remaining Δφ from radius r (moving outward, beyond the photon sphere) to infinity,
- * for a light ray with E = 1 and angular momentum L ≥ 0. Substitution x = x_e s² makes the
- * fractional powers of x in b(1/x) and Φ(1/x) smooth at s = 0.
+ * for a light ray with E = 1 and angular momentum L ≥ 0. The substitution x = x_e s² removes the
+ * leading endpoint behaviour at s = 0; fractional powers of x in b(1/x) and Φ(1/x) (and x ln x for B3)
+ * leave only a weak, integrable non-smoothness there (tests check ψ to ~1e−7 for such cases).
  */
 export function asymptoticTail(w: Wormhole, r: number, L: number): number {
   if (L === 0) return 0;
@@ -321,6 +322,8 @@ export interface RayTablePlan {
   readonly alphaC: number;
   readonly insidePhotonSphere: boolean;
   readonly photonSphereR: number;
+  /** Φ at the camera (for the redshift factor e^{−Φ(r_c)}). */
+  readonly phiC: number;
   readonly n: number;
   readonly segments: readonly RaySegment[];
 }
@@ -362,7 +365,7 @@ export function planRayTable(w: Wormhole, map: RadialMap, lc: number, n = DEFAUL
     segments.push(makeSegment(alphaC, Math.PI - alphaC, half, TRAPPED_SAMPLES, 'none', true));
     segments.push(makeSegment(Math.PI - alphaC, Math.PI, half + TRAPPED_SAMPLES, n - half - TRAPPED_SAMPLES, 'left', false));
   }
-  return { lc, uc, rc, cameraSide, alphaC, insidePhotonSphere: inside, photonSphereR: rp, n, segments };
+  return { lc, uc, rc, cameraSide, alphaC, insidePhotonSphere: inside, photonSphereR: rp, phiC: w.phi(rc), n, segments };
 }
 
 export interface SampleBlock {

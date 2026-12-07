@@ -55,3 +55,8 @@ Hard rules (details in the brief):
 **3D and paths (M3)**
 - `src/render/embeddingView.ts` is the Three.js scene (own orbit camera; load it with `loadEmbeddingView()` from `src/render/loadView.ts`, never import it statically). `src/render/surfaceData.ts` is pure data (testable without WebGL). Runtime deps now also include three.
 - Geodesic launches: `traceRay` in `src/physics/rays.ts`; angle θ from the direction towards the throat. Use `store.radialMap()` (exact, |l| ≤ 400) for surfaces and geodesics.
+
+**Ray tracer (M4)**
+- Table: `planRayTable` + `traceRaySamples` / `buildRayTable` in `src/physics/rayTable.ts`; in the UI use `RayTableChannel` (`src/render/rayTableClient.ts`, worker pool), then `RayTracerView.setTable` (`src/render/rayTracer.ts`). Shader math is mirrored in `src/render/cpuRender.ts` (tests, build-time fallback via `scripts/fallbackPlugin.ts`); keep them in sync.
+- Frame: +Z = camera's angular position, throat at −Z; α from −Z; sky dir = cos ψ ẑ + sin ψ ê_⊥. Orbit = `setSky` (no new table). M6 adds aberration/Doppler per pixel before the lookup.
+- Headless Chromium uses SwiftShader: frame rate and first-frame time there say nothing about real GPUs.
