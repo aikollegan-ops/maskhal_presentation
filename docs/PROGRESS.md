@@ -48,6 +48,6 @@ One short entry per milestone: date, what was built, decisions taken, known issu
   - With Φ ≡ 0 a massive particle's path has the same shape as a light ray's (static, ultrastatic space), so only the timing differs; the page says so.
   - Paths are drawn without depth test so they are always visible; in the 3D view they are clipped at the displayed radius (1.25 × start radius, min 4 r₀). Thick lines are screen-space ribbons in a small shader.
   - 'orbiting' means the step cap (12 000 steps) was reached without escape; for bound massive particles (e.g. the M&T example with mass, v = 0.1) that is the expected result.
-- Checked: lint, 73/73 tests (27 new: rays, surface data incl. curvature at the throat, B3 limit, colour scale, compactification, helpers), build; no console errors at 1440 px and 390 px (headless Chromium with software WebGL); no horizontal overflow at 390 px. Not measured: frame rate on real hardware.
+- Checked: lint, 73/73 tests (19 new: rays, surface data incl. curvature at the throat, B3 limit, colour scale, compactification, helpers), build; no console errors at 1440 px and 390 px (headless Chromium with software WebGL); no horizontal overflow at 390 px. Not measured: frame rate on real hardware.
 - Known issues: the 3D path view does not mark the start point; the chunk-size warning for the three chunk during `npm run build` is expected. Frame-rate target (60 fps at 1080p) is checked in M4 together with the ray tracer.
 - Next: M4 ray tracer + hero (Opus, high effort; physics-reviewer at the end).
