@@ -25,7 +25,12 @@ export const sv = {
     question: 'Vilka fysikaliska förutsättningar krävs enligt allmän relativitetsteori för att ett maskhål ska kunna vara genomkorsbart?',
     cta: 'Bygg ditt maskhål',
     scroll: 'Scrolla',
-    note: 'Bakgrunden är dekorativ. Den fysikaliskt beräknade bilden av ditt maskhål kommer i en senare milstolpe.',
+    view: (lc: string) => `Exakt strålföljning av ditt maskhål · kameran står stilla på Sida A, l = ${lc} r₀, och ser genom halsen in i Sida B`,
+    loading: 'Räknar ljusstrålar …',
+    quality: (p: string) => `bildkvalitet sänkt till ${p} % för jämn bildfrekvens`,
+    noWebgl:
+      'Din webbläsare saknar WebGL2, så bilden kan inte räknas fram live. Här visas en förberäknad strålföljning av Ellis-maskhålet med koordinatnät.',
+    canvasAria: 'Strålföljd bild av maskhålet: halsen syns som en skiva med den andra sidans himmel, omgiven av den egna himlen som böjs runt den.',
   },
   chapters: {
     bygg: {
@@ -47,7 +52,6 @@ export const sv = {
     se: {
       title: 'Vad ser man?',
       lead: 'En exakt strålföljning av ljuset genom ditt maskhål: dra för att se dig omkring, flytta kameran och korsa halsen.',
-      milestone: 'M4',
     },
     resan: {
       title: 'Resan',
@@ -294,6 +298,54 @@ export const sv = {
     eqNote:
       'Egenavståndet l och rörelsemängden p = dl/dλ längs banan, med affin parameter λ; E och L är bevarade och κ = 1 för partiklar, 0 för ljus. Här är G = c = 1. Ekvationerna följer av geodetekvationen för Morris–Thorne-metriken, och banorna integreras numeriskt med Dormand–Prince 5(4).',
     noWebgl: 'Din webbläsare kan inte visa 3D-grafik (WebGL). Diagrammet till höger fungerar ändå.',
+  },
+  see: {
+    intro:
+      'Varje bildpunkt är en ljusstråle som följs bakåt från kameran längs en geodet. Strålar som siktar nära halsen går igenom och visar himlen på andra sidan; de andra böjs runt halsen och visar den egna himlen, förvrängd till en ring. Eftersom maskhålet är sfäriskt symmetriskt beror vad en stråle träffar bara på vinkeln α mellan strålen och riktningen mot halsen. Därför räcker en tabell med 4096 strålar för hela bilden, och den räknas om när du ändrar maskhålet eller flyttar kameran.',
+    viewAria: 'Strålföljd vy från en kamera som står stilla i maskhålet. Dra eller använd piltangenterna för att se dig omkring.',
+    hint: 'Dra för att se dig omkring · piltangenterna fungerar också',
+    loading: 'Räknar ljusstrålar …',
+    computing: 'Räknar om …',
+    noWebgl:
+      'Din webbläsare saknar WebGL2, så vyn kan inte räknas fram live. Bilden är en förberäknad strålföljning av Ellis-maskhålet med koordinatnät. Siffrorna och ekvationerna nedan gäller ändå ditt maskhål.',
+    lcLabel: 'Kamerans egenavstånd från halsen',
+    lcHint: 'Positivt l är Sida A, negativt Sida B. Dra förbi mitten för att korsa halsen.',
+    grid: 'Koordinatnät',
+    shift: 'Rödförskjutning',
+    reset: 'Titta mot halsen',
+    sideA: 'Sida A',
+    sideB: 'Sida B',
+    hud: (side: string, lc: string) => `${side} · l = ${lc}`,
+    insetTitle: 'Kamerans plats',
+    insetAria: 'Inbäddningsdiagrammets profil med en punkt där kameran står.',
+    insetLimited: 'Ytan går inte att rita här (b < 0).',
+    readouts: 'Mätvärden',
+    lc: 'Kamerans egenavstånd $l_c$',
+    rc: 'Radie där kameran står, $r_c$',
+    alphaC: 'Halsens skenbara vinkelradie $\\alpha_c$',
+    photonSphere: 'Fotonsfärens radie $r_p$',
+    shiftFactor: 'Frekvensfaktor $e^{-\\Phi(l_c)}$',
+    blueshift: 'blåförskjutning',
+    redshift: 'rödförskjutning',
+    noShift: 'ingen förskjutning',
+    table: 'Uppslagstabell',
+    tableValue: (n: string, ms: string) => `${n} strålar, ${ms} ms`,
+    quality: 'Bildkvalitet',
+    qualityValue: (p: string) => `${p} % upplösning`,
+    trapped:
+      'Kameran står innanför fotonsfären. Strålar med $\\alpha_c < \\alpha < 180^\\circ - \\alpha_c$ fastnar mellan de två potentialtopparna, en på varje sida av halsen, och når aldrig någon himmel. De visas svarta.',
+    gridNote:
+      'Koordinatnätet byter ut himlarna mot latitud- och longitudlinjer var 15:e grad, blå på Sida A och guldfärgade på Sida B, så att förvrängningen syns tydligt.',
+    shiftNote:
+      'Ljus som faller in från oändligheten till en observatör som står stilla ändrar frekvens med faktorn $e^{-\\Phi(l_c)}$, eftersom $\\Phi \\to 0$ långt bort. Faktorn är exakt. Färgerna flyttas som om varje färgkanal vore ett våglängdsband, och ljusstyrkan skalas med faktorn upphöjd till fyra. När $\\Phi \\equiv 0$ är faktorn 1 och ingenting ändras.',
+    equationsTitle: 'Så räknas bilden ut',
+    eqSteps: [
+      'Ljusets geodet med de bevarade storheterna $E = 1$ och $L$. Kameran ger $L = r_c\\,e^{-\\Phi(r_c)}\\sin\\alpha$:',
+      'Strålen vänder där $L^2 e^{2\\Phi}/r^2 = 1$. Uttrycket har sitt största värde vid fotonsfären $r_p$, så gränsvinkeln är exakt',
+      'Riktningen ut mot himlen är vinkeln $\\varphi$ som strålen når i oändligheten. Sista biten räknas som en exakt integral:',
+    ],
+    eqNote:
+      'Här är $G = c = 1$. För Ellis-maskhålet är $r_p = r_0$ och $\\Phi = 0$, så $\\sin\\alpha_c = r_0/r_c$. Geodeten integreras med Dormand–Prince 5(4) i en Web Worker, och tabellen förfinas logaritmiskt mot $\\alpha_c$.',
   },
   readMore: 'Läs mer i rapporten',
 } as const;
